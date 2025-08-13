@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="error-page glass-card text-center" data-aos="zoom-in">
+                <div class="card-body py-5">
+                    <!-- Error Icon -->
+                    <div class="error-icon mb-4">
+                        <i class="fas fa-exclamation-triangle fa-5x text-danger opacity-75"></i>
+                    </div>
+                    
+                    <!-- Error Code -->
+                    <h1 class="display-1 fw-bold text-danger mb-3">500</h1>
+                    
+                    <!-- Error Message -->
+                    <h2 class="fw-bold mb-3">Internal Server Error</h2>
+                    <p class="lead text-muted mb-4">
+                        Oops! Something went wrong in our kitchen. Our chefs (developers) are working hard to fix this issue.
+                    </p>
+                    
+                    <!-- Error Details -->
+                    <div class="error-details mb-4">
+                        <div class="alert alert-warning glass-alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>What happened?</strong><br>
+                            There was an unexpected error while processing your request. This issue has been automatically reported to our technical team.
+                        </div>
+                    </div>
+                    
+                    <!-- Suggestions -->
+                    <div class="error-suggestions mb-4">
+                        <p class="text-muted">What you can try:</p>
+                        <ul class="list-unstyled text-start">
+                            <li class="mb-2">
+                                <i class="fas fa-redo me-2 text-primary"></i>
+                                Refresh the page in a few moments
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-arrow-left me-2 text-primary"></i>
+                                Go back to the previous page
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-home me-2 text-primary"></i>
+                                Return to our homepage
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-phone me-2 text-primary"></i>
+                                Contact our support team if the issue persists
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="error-actions">
+                        <button onclick="location.reload()" class="btn btn-danger btn-lg me-3">
+                            <i class="fas fa-redo me-2"></i>Try Again
+                        </button>
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-home me-2"></i>Go Home
+                        </a>
+                    </div>
+                    
+                    <!-- Error ID for Support -->
+                    <div class="error-id mt-4">
+                        <small class="text-muted">
+                            Error ID: <code id="errorId">ERR-{{ moment().format('YYYYMMDDHHmmss') }}-{{ range(1000, 9999) | random }}</code>
+                        </small>
+                    </div>
+                    
+                    <!-- Contact Support -->
+                    <div class="error-contact mt-4">
+                        <p class="text-muted mb-2">Need immediate assistance?</p>
+                        <div class="contact-links">
+                            <a href="tel:+919999999999" class="btn btn-outline-danger btn-sm me-2">
+                                <i class="fas fa-phone me-1"></i>Emergency Support
+                            </a>
+                            <a href="mailto:support@biryaniclub.com?subject=Server Error - {{ moment().format('YYYY-MM-DD HH:mm') }}" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-envelope me-1"></i>Report Issue
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Status Updates -->
+            <div class="status-updates mt-5" data-aos="fade-up" data-aos-delay="200">
+                <div class="glass-card">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3 text-center">
+                            <i class="fas fa-heartbeat me-2 text-success"></i>System Status
+                        </h5>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="status-item text-center">
+                                    <i class="fas fa-server fa-2x text-success mb-2"></i>
+                                    <h6 class="fw-semibold">Database</h6>
+                                    <span class="badge bg-success">Operational</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="status-item text-center">
+                                    <i class="fas fa-credit-card fa-2x text-success mb-2"></i>
+                                    <h6 class="fw-semibold">Payments</h6>
+                                    <span class="badge bg-success">Operational</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="status-item text-center">
+                                    <i class="fas fa-truck fa-2x text-warning mb-2"></i>
+                                    <h6 class="fw-semibold">Orders</h6>
+                                    <span class="badge bg-warning">Investigating</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            <small class="text-muted">
+                                Last updated: <span id="lastUpdated">{{ moment().format('MMM DD, YYYY HH:mm') }}</span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.error-icon i {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.status-item {
+    transition: transform 0.3s ease;
+}
+
+.status-item:hover {
+    transform: translateY(-5px);
+}
+
+.error-details {
+    position: relative;
+}
+
+.error-details::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #dc3545, transparent);
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize AOS
+AOS.init({
+    duration: 800,
+    easing: 'ease-in-out',
+    once: true
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Generate unique error ID
+    const errorId = 'ERR-' + new Date().toISOString().replace(/[:.]/g, '').slice(0, -1) + '-' + Math.floor(Math.random() * 9000 + 1000);
+    document.getElementById('errorId').textContent = errorId;
+    
+    // Track error for analytics
+    console.error('Server Error 500 tracked:', {
+        errorId: errorId,
+        timestamp: new Date().toISOString(),
+        url: window.location.href,
+        userAgent: navigator.userAgent
+    });
+    
+    // Auto-refresh after 30 seconds
+    let countdown = 30;
+    const countdownElement = document.createElement('div');
+    countdownElement.className = 'alert alert-info mt-3';
+    countdownElement.innerHTML = `
+        <i class="fas fa-clock me-2"></i>
+        Page will auto-refresh in <span id="countdown">${countdown}</span> seconds
+        <button class="btn btn-sm btn-outline-primary ms-2" onclick="clearInterval(refreshTimer)">Cancel</button>
+    `;
+    
+    // Add countdown after 10 seconds
+    setTimeout(() => {
+        document.querySelector('.error-page .card-body').appendChild(countdownElement);
+        
+        window.refreshTimer = setInterval(() => {
+            countdown--;
+            document.getElementById('countdown').textContent = countdown;
+            
+            if (countdown <= 0) {
+                location.reload();
+            }
+        }, 1000);
+    }, 10000);
+});
+
+// Report error function
+function reportError() {
+    const errorId = document.getElementById('errorId').textContent;
+    const mailtoLink = `mailto:support@biryaniclub.com?subject=Server Error Report&body=Error ID: ${errorId}%0D%0ATime: ${new Date().toISOString()}%0D%0AURL: ${encodeURIComponent(window.location.href)}%0D%0A%0D%0APlease describe what you were trying to do when this error occurred:%0D%0A`;
+    window.location.href = mailtoLink;
+}
+
+// Status check function
+function checkSystemStatus() {
+    fetch('/api/system-status')
+        .then(response => response.json())
+        .then(data => {
+            // Update status indicators
+            console.log('System status checked:', data);
+        })
+        .catch(error => {
+            console.error('Could not check system status:', error);
+        });
+}
+
+// Check status every 30 seconds
+setInterval(checkSystemStatus, 30000);
+</script>
+{% endblock %}

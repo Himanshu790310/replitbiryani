@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6" data-aos="fade-right">
+                <h1 class="display-3 fw-bold mb-4">
+                    Authentic <span class="text-warning">Biryani</span><br>
+                    Delivered Fresh 🍛
+                </h1>
+                <p class="lead mb-4">
+                    Experience the rich flavors of traditional Indian cuisine. From aromatic biryanis to delicious snacks, 
+                    we bring authentic taste right to your doorstep.
+                </p>
+                <div class="hero-buttons">
+                    <a href="{{ url_for('menu') }}" class="btn btn-light btn-lg me-3 fw-bold">
+                        <i class="fas fa-utensils me-2"></i>Explore Menu
+                    </a>
+                    {% if not get_current_user() %}
+                    <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg fw-bold">
+                        <i class="fas fa-user-plus me-2"></i>Join Now
+                    </a>
+                    {% endif %}
+                </div>
+                
+                <!-- Statistics -->
+                <div class="row mt-5">
+                    <div class="col-4">
+                        <div class="stat-item">
+                            <h3 class="fw-bold mb-0">50K+</h3>
+                            <small class="text-light">Happy Customers</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-item">
+                            <h3 class="fw-bold mb-0">4.8⭐</h3>
+                            <small class="text-light">Average Rating</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-item">
+                            <h3 class="fw-bold mb-0">30min</h3>
+                            <small class="text-light">Avg. Delivery</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="hero-image">
+                    <div class="floating-card">
+                        <div class="card glass-card">
+                            <div class="card-body text-center">
+                                <div class="item-emoji mb-3">🍛</div>
+                                <h5 class="card-title fw-bold">Fresh & Hot</h5>
+                                <p class="card-text">Delivered in 30 minutes</p>
+                                <div class="price-tag">₹299</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="fw-bold mb-3" data-aos="fade-up">Why Choose Biryani Club?</h2>
+                <p class="lead text-muted" data-aos="fade-up" data-aos-delay="100">
+                    We're committed to delivering the best Indian cuisine experience
+                </p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="feature-card glass-card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-clock fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Fast Delivery</h5>
+                        <p class="text-muted">Lightning-fast delivery in just 30 minutes. Hot, fresh food delivered right to your door.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="feature-card glass-card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-award fa-3x text-success"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Quality Assured</h5>
+                        <p class="text-muted">Premium ingredients and traditional recipes ensure authentic taste in every bite.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="feature-card glass-card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-mobile-alt fa-3x text-warning"></i>
+                        </div>
+                        <h5 class="fw-bold mb-3">Easy Ordering</h5>
+                        <p class="text-muted">Simple, secure online ordering with multiple payment options including UPI.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Items Section -->
+{% if featured_items %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="fw-bold mb-3" data-aos="fade-up">Featured Dishes</h2>
+                <p class="lead text-muted" data-aos="fade-up" data-aos-delay="100">
+                    Our most popular and loved dishes
+                </p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% for item in featured_items %}
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+                <div class="card menu-item-card h-100">
+                    <div class="card-body">
+                        <div class="text-center mb-3">
+                            <span class="item-emoji">{{ item.emoji }}</span>
+                        </div>
+                        <h5 class="card-title fw-bold text-center">{{ item.name }}</h5>
+                        <p class="card-text text-muted small">{{ item.description }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <div class="price-tag">₹{{ item.price }}</div>
+                            <button class="btn btn-primary btn-sm add-to-cart-btn" 
+                                    data-item-id="{{ item.id }}"
+                                    data-item-name="{{ item.name }}"
+                                    data-item-price="{{ item.price }}">
+                                <i class="fas fa-plus me-1"></i>Add
+                            </button>
+                        </div>
+                        
+                        {% if item.is_vegetarian %}
+                        <span class="badge bg-success position-absolute top-0 start-0 m-2">
+                            <i class="fas fa-leaf me-1"></i>Veg
+                        </span>
+                        {% endif %}
+                        
+                        {% if item.is_spicy %}
+                        <span class="badge bg-danger position-absolute top-0 end-0 m-2">
+                            <i class="fas fa-pepper-hot me-1"></i>Spicy
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-5" data-aos="fade-up">
+            <a href="{{ url_for('menu') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-utensils me-2"></i>View Full Menu
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Categories Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="fw-bold mb-3" data-aos="fade-up">Browse by Category</h2>
+                <p class="lead text-muted" data-aos="fade-up" data-aos-delay="100">
+                    Discover our diverse range of authentic Indian dishes
+                </p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="{{ loop.index * 150 }}">
+                <a href="{{ url_for('menu', category=category) }}" class="text-decoration-none">
+                    <div class="category-card glass-card h-100">
+                        <div class="card-body text-center">
+                            <div class="category-icon mb-3">
+                                {% if category == 'Biryani' %}
+                                    <i class="fas fa-bowl-rice fa-4x text-primary"></i>
+                                {% elif category == 'Rolls & Snacks' %}
+                                    <i class="fas fa-hamburger fa-4x text-warning"></i>
+                                {% elif category == 'Beverages' %}
+                                    <i class="fas fa-glass-water fa-4x text-info"></i>
+                                {% else %}
+                                    <i class="fas fa-utensils fa-4x text-success"></i>
+                                {% endif %}
+                            </div>
+                            <h5 class="fw-bold">{{ category }}</h5>
+                            <p class="text-muted">Explore our {{ category.lower() }} collection</p>
+                            <div class="category-hover-text">
+                                <i class="fas fa-arrow-right me-2"></i>View Items
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="fw-bold mb-3" data-aos="fade-up">What Our Customers Say</h2>
+                <p class="lead text-muted" data-aos="fade-up" data-aos-delay="100">
+                    Don't just take our word for it
+                </p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="testimonial-card glass-card h-100">
+                    <div class="card-body">
+                        <div class="stars mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <p class="mb-3">"The best biryani in town! Authentic flavors and always delivered hot. Highly recommend the Chicken Biryani."</p>
+                        <div class="d-flex align-items-center">
+                            <div class="testimonial-avatar me-3">
+                                <i class="fas fa-user-circle fa-2x text-primary"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0">Priya Sharma</h6>
+                                <small class="text-muted">Verified Customer</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="testimonial-card glass-card h-100">
+                    <div class="card-body">
+                        <div class="stars mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <p class="mb-3">"Amazing service and delicious food! The Mutton Biryani is absolutely divine. Will order again!"</p>
+                        <div class="d-flex align-items-center">
+                            <div class="testimonial-avatar me-3">
+                                <i class="fas fa-user-circle fa-2x text-success"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0">Raj Kumar</h6>
+                                <small class="text-muted">Verified Customer</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4" data-aos="fade-up" data-aos-delay="400">
+                <div class="testimonial-card glass-card h-100">
+                    <div class="card-body">
+                        <div class="stars mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <p class="mb-3">"Quick delivery and excellent quality. The vegetarian options are fantastic. Great value for money!"</p>
+                        <div class="d-flex align-items-center">
+                            <div class="testimonial-avatar me-3">
+                                <i class="fas fa-user-circle fa-2x text-info"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0">Aisha Patel</h6>
+                                <small class="text-muted">Verified Customer</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="cta-card glass-card text-center" data-aos="zoom-in">
+                    <div class="card-body py-5">
+                        <h2 class="fw-bold mb-3">Ready to Order?</h2>
+                        <p class="lead mb-4">Join thousands of satisfied customers and experience authentic Indian cuisine</p>
+                        <div class="cta-buttons">
+                            <a href="{{ url_for('menu') }}" class="btn btn-primary btn-lg me-3">
+                                <i class="fas fa-utensils me-2"></i>Order Now
+                            </a>
+                            {% if not get_current_user() %}
+                            <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg">
+                                <i class="fas fa-gift me-2"></i>Get Welcome Offer
+                            </a>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Download App Links (placeholder) -->
+                        <div class="app-links mt-4">
+                            <p class="text-muted mb-3">Get our app for better experience</p>
+                            <a href="#" class="app-link me-3">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Google Play" height="40">
+                            </a>
+                            <a href="#" class="app-link">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" alt="App Store" height="40">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+<script>
+// Initialize AOS
+AOS.init({
+    duration: 800,
+    easing: 'ease-in-out',
+    once: true
+});
+
+// Add floating animation to hero cards
+document.addEventListener('DOMContentLoaded', function() {
+    const floatingCard = document.querySelector('.floating-card');
+    if (floatingCard) {
+        setInterval(() => {
+            floatingCard.style.transform = `translateY(${Math.sin(Date.now() * 0.002) * 10}px)`;
+        }, 50);
+    }
+});
+</script>
+{% endblock %}

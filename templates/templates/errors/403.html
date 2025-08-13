@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="error-page glass-card text-center" data-aos="zoom-in">
+                <div class="card-body py-5">
+                    <!-- Error Icon -->
+                    <div class="error-icon mb-4">
+                        <i class="fas fa-shield-alt fa-5x text-warning opacity-75"></i>
+                    </div>
+                    
+                    <!-- Error Code -->
+                    <h1 class="display-1 fw-bold text-warning mb-3">403</h1>
+                    
+                    <!-- Error Message -->
+                    <h2 class="fw-bold mb-3">Access Forbidden</h2>
+                    <p class="lead text-muted mb-4">
+                        Sorry, but you don't have permission to access this resource. It's like trying to enter the kitchen during rush hour!
+                    </p>
+                    
+                    <!-- Access Requirements -->
+                    <div class="access-info mb-4">
+                        <div class="alert alert-warning glass-alert">
+                            <i class="fas fa-lock me-2"></i>
+                            <strong>Access Restricted</strong><br>
+                            This area requires special permissions or authentication.
+                        </div>
+                    </div>
+                    
+                    <!-- Possible Reasons -->
+                    <div class="error-reasons mb-4">
+                        <p class="text-muted">This might happen because:</p>
+                        <ul class="list-unstyled text-start">
+                            <li class="mb-2">
+                                <i class="fas fa-user-times me-2 text-warning"></i>
+                                You're not logged in to your account
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-user-shield me-2 text-warning"></i>
+                                Your account doesn't have the required permissions
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-clock me-2 text-warning"></i>
+                                Your session has expired
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-ban me-2 text-warning"></i>
+                                This resource is restricted to certain user types
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="error-actions">
+                        {% if get_current_user() %}
+                        <a href="{{ url_for('index') }}" class="btn btn-warning btn-lg me-3">
+                            <i class="fas fa-home me-2"></i>Go to Dashboard
+                        </a>
+                        <a href="{{ url_for('logout') }}" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout & Login Again
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-warning btn-lg me-3">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </a>
+                        <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>Create Account
+                        </a>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- User Info -->
+                    {% if get_current_user() %}
+                    <div class="user-info mt-4">
+                        <div class="alert alert-info glass-alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            You are logged in as <strong>{{ get_current_user().username }}</strong>
+                            <br>
+                            <small class="text-muted">
+                                Account type: 
+                                {% if get_current_user().is_admin %}
+                                    <span class="badge bg-danger">Administrator</span>
+                                {% elif get_current_user().is_delivery %}
+                                    <span class="badge bg-info">Delivery Partner</span>
+                                {% else %}
+                                    <span class="badge bg-success">Customer</span>
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Contact Support -->
+                    <div class="error-contact mt-4">
+                        <p class="text-muted mb-2">Need help with access permissions?</p>
+                        <div class="contact-links">
+                            <a href="tel:+919999999999" class="btn btn-outline-warning btn-sm me-2">
+                                <i class="fas fa-phone me-1"></i>Call Support
+                            </a>
+                            <a href="mailto:admin@biryaniclub.com?subject=Access Permission Request" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-envelope me-1"></i>Request Access
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Account Types Info -->
+            <div class="account-types mt-5" data-aos="fade-up" data-aos-delay="200">
+                <div class="glass-card">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3 text-center">
+                            <i class="fas fa-users me-2 text-primary"></i>Account Types & Permissions
+                        </h5>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="account-type text-center">
+                                    <i class="fas fa-user fa-2x text-success mb-2"></i>
+                                    <h6 class="fw-semibold">Customer</h6>
+                                    <ul class="list-unstyled small text-muted">
+                                        <li>Browse menu</li>
+                                        <li>Place orders</li>
+                                        <li>Track deliveries</li>
+                                        <li>Manage profile</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="account-type text-center">
+                                    <i class="fas fa-truck fa-2x text-info mb-2"></i>
+                                    <h6 class="fw-semibold">Delivery Partner</h6>
+                                    <ul class="list-unstyled small text-muted">
+                                        <li>View assigned orders</li>
+                                        <li>Update delivery status</li>
+                                        <li>Navigation assistance</li>
+                                        <li>Earnings tracking</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="account-type text-center">
+                                    <i class="fas fa-crown fa-2x text-warning mb-2"></i>
+                                    <h6 class="fw-semibold">Administrator</h6>
+                                    <ul class="list-unstyled small text-muted">
+                                        <li>Manage menu items</li>
+                                        <li>View analytics</li>
+                                        <li>Manage users</li>
+                                        <li>System settings</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            <small class="text-muted">
+                                Contact admin if you need different access levels
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.error-icon i {
+    animation: shake 3s ease-in-out infinite;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+    20%, 40%, 60%, 80% { transform: translateX(2px); }
+}
+
+.account-type {
+    transition: transform 0.3s ease;
+    padding: 1rem;
+    border-radius: 10px;
+}
+
+.account-type:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.access-info {
+    position: relative;
+}
+
+.access-info::before {
+    content: '🔒';
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.5rem;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize AOS
+AOS.init({
+    duration: 800,
+    easing: 'ease-in-out',
+    once: true
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Track 403 error for analytics
+    console.log('403 Access Forbidden tracked:', {
+        url: window.location.href,
+        timestamp: new Date().toISOString(),
+        user: {{ 'get_current_user().username' if get_current_user() else 'null' | tojsonfilter }}
+    });
+    
+    // Add hover effects to account types
+    document.querySelectorAll('.account-type').forEach(type => {
+        type.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px) scale(1.05)';
+        });
+        
+        type.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+});
+
+// Request access function
+function requestAccess() {
+    Swal.fire({
+        title: 'Request Access',
+        html: `
+            <div class="access-request-form">
+                <div class="mb-3">
+                    <label class="form-label">Reason for access request</label>
+                    <textarea class="form-control" id="accessReason" rows="3" 
+                              placeholder="Please explain why you need access to this resource..."></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Requested access level</label>
+                    <select class="form-select" id="accessLevel">
+                        <option value="">Select access level</option>
+                        <option value="customer">Customer</option>
+                        <option value="delivery">Delivery Partner</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Submit Request',
+        preConfirm: () => {
+            const reason = document.getElementById('accessReason').value;
+            const level = document.getElementById('accessLevel').value;
+            
+            if (!reason || !level) {
+                Swal.showValidationMessage('Please fill in all fields');
+                return false;
+            }
+            
+            return { reason, level };
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire('Request Submitted!', 'Your access request has been sent to the administrators.', 'success');
+        }
+    });
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'l' || e.key === 'L') {
+        {% if not get_current_user() %}
+        window.location.href = "{{ url_for('login') }}";
+        {% endif %}
+    } else if (e.key === 'h' || e.key === 'H') {
+        window.location.href = "{{ url_for('index') }}";
+    }
+});
+</script>
+{% endblock %}

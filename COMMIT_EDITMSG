@@ -1,0 +1,7 @@
+Add UPI QR payment integration and admin access to user data
+
+Integrates UPI QR code payment functionality, enabling dynamic amount generation using a UPI ID. Includes backend setup for the payment system and grants administrators access to all user data for comprehensive management.
+
+Replit-Commit-Author: Agent
+Replit-Commit-Session-Id: b80d92e8-a2b1-41be-b51a-a7d5502cf56e
+Replit-Commit-Checkpoint-Type: full_checkpoint

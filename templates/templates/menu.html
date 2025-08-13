@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="display-4 fw-bold mb-3" data-aos="fade-up">Our Menu 🍽️</h1>
+            <p class="lead text-muted" data-aos="fade-up" data-aos-delay="100">
+                Discover authentic Indian flavors crafted with love and traditional recipes
+            </p>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <form method="GET" class="row g-3">
+                <!-- Search -->
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text glass-input-group"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control glass-input" name="search" 
+                               value="{{ search_query }}" placeholder="Search dishes...">
+                    </div>
+                </div>
+                
+                <!-- Category Filter -->
+                <div class="col-md-4">
+                    <select class="form-select glass-input" name="category">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}" {{ 'selected' if cat == current_category }}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Sort -->
+                <div class="col-md-3">
+                    <select class="form-select glass-input" name="sort">
+                        <option value="name" {{ 'selected' if sort_by == 'name' }}>Name A-Z</option>
+                        <option value="price_low" {{ 'selected' if sort_by == 'price_low' }}>Price: Low to High</option>
+                        <option value="price_high" {{ 'selected' if sort_by == 'price_high' }}>Price: High to Low</option>
+                        <option value="popularity" {{ 'selected' if sort_by == 'popularity' }}>Most Popular</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Cart Summary -->
+        <div class="col-lg-4">
+            <div class="cart-summary glass-card">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-2">
+                        <i class="fas fa-shopping-cart me-2"></i>Cart Summary
+                    </h6>
+                    <div class="d-flex justify-content-between">
+                        <span>Items: <span id="cart-items-count">{{ get_cart_count() }}</span></span>
+                        <a href="{{ url_for('cart') }}" class="btn btn-sm btn-outline-primary">View Cart</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Store Status Warning -->
+    {% if not store_status.open %}
+    <div class="alert alert-warning glass-alert mb-4" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>Store is currently closed.</strong> You can still browse our menu, but orders are not being accepted right now.
+    </div>
+    {% endif %}
+
+    <!-- Menu Items -->
+    {% if menu_by_category %}
+        {% for category, items in menu_by_category.items() %}
+        <div class="category-section mb-5" data-aos="fade-up">
+            <div class="category-header mb-4">
+                <h2 class="fw-bold text-primary">
+                    {% if category == 'Biryani' %}
+                        🍛 {{ category }}
+                    {% elif category == 'Rolls & Snacks' %}
+                        🌯 {{ category }}
+                    {% elif category == 'Beverages' %}
+                        🥤 {{ category }}
+                    {% else %}
+                        🍽️ {{ category }}
+                    {% endif %}
+                </h2>
+                <p class="text-muted">{{ items|length }} item{{ 's' if items|length != 1 else '' }} available</p>
+            </div>
+            
+            <div class="row g-4">
+                {% for item in items %}
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+                    <div class="card menu-item-card h-100 {{ 'out-of-stock' if not item.in_stock }}">
+                        <div class="card-body">
+                            <!-- Item Image/Emoji -->
+                            <div class="text-center mb-3">
+                                <span class="item-emoji">{{ item.emoji }}</span>
+                            </div>
+                            
+                            <!-- Item Details -->
+                            <h5 class="card-title fw-bold text-center mb-2">{{ item.name }}</h5>
+                            <p class="card-text text-muted small mb-3">{{ item.description }}</p>
+                            
+                            <!-- Item Properties -->
+                            <div class="item-properties mb-3">
+                                {% if item.is_vegetarian %}
+                                <span class="badge bg-success me-1">
+                                    <i class="fas fa-leaf me-1"></i>Vegetarian
+                                </span>
+                                {% endif %}
+                                
+                                {% if item.is_spicy %}
+                                <span class="badge bg-danger me-1">
+                                    <i class="fas fa-pepper-hot me-1"></i>Spicy
+                                </span>
+                                {% endif %}
+                                
+                                {% if item.calories %}
+                                <span class="badge bg-info me-1">
+                                    <i class="fas fa-fire me-1"></i>{{ item.calories }} cal
+                                </span>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Preparation Time -->
+                            {% if item.preparation_time %}
+                            <div class="prep-time mb-3">
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>{{ item.preparation_time }} mins
+                                </small>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Price and Add to Cart -->
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="price-section">
+                                    <span class="price-tag">₹{{ item.price }}</span>
+                                </div>
+                                
+                                {% if item.in_stock and store_status.open %}
+                                <div class="quantity-controls">
+                                    <button class="btn btn-outline-primary btn-sm me-2 decrease-qty" 
+                                            data-item-id="{{ item.id }}" disabled>
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <span class="quantity-display fw-bold" id="qty-{{ item.id }}">0</span>
+                                    <button class="btn btn-outline-primary btn-sm ms-2 increase-qty" 
+                                            data-item-id="{{ item.id }}">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                                
+                                <button class="btn btn-primary add-to-cart-btn" 
+                                        data-item-id="{{ item.id }}"
+                                        data-item-name="{{ item.name }}"
+                                        data-item-price="{{ item.price }}"
+                                        data-item-emoji="{{ item.emoji }}">
+                                    <i class="fas fa-cart-plus me-1"></i>Add
+                                </button>
+                                {% else %}
+                                <button class="btn btn-secondary" disabled>
+                                    {% if not item.in_stock %}
+                                        <i class="fas fa-times me-1"></i>Out of Stock
+                                    {% else %}
+                                        <i class="fas fa-clock me-1"></i>Store Closed
+                                    {% endif %}
+                                </button>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Stock Status -->
+                            {% if not item.in_stock %}
+                            <div class="stock-overlay">
+                                <span class="out-of-stock-badge">Out of Stock</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Rating (placeholder for future implementation) -->
+                        <div class="card-footer bg-transparent border-0">
+                            <div class="rating-section text-center">
+                                <div class="stars">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star-half-alt text-warning"></i>
+                                </div>
+                                <small class="text-muted">4.5 (120 reviews)</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <!-- No items found -->
+        <div class="text-center py-5" data-aos="fade-up">
+            <div class="empty-state">
+                <i class="fas fa-search fa-4x text-muted mb-3"></i>
+                <h3 class="fw-bold text-muted">No items found</h3>
+                <p class="text-muted">Try adjusting your search criteria or browse different categories.</p>
+                <a href="{{ url_for('menu') }}" class="btn btn-primary">
+                    <i class="fas fa-refresh me-2"></i>Reset Filters
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Quick Order Button -->
+    <div class="fixed-bottom-right">
+        <a href="{{ url_for('cart') }}" class="btn btn-primary btn-lg rounded-circle quick-cart-btn" 
+           data-bs-toggle="tooltip" data-bs-placement="left" title="View Cart">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-count-badge" id="quick-cart-count">{{ get_cart_count() }}</span>
+        </a>
+    </div>
+</div>
+
+<!-- Item Detail Modal -->
+<div class="modal fade" id="itemDetailModal" tabindex="-1" aria-labelledby="itemDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content glass-modal">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold" id="itemDetailModalLabel">Item Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Item details will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+<script>
+// Initialize AOS
+AOS.init({
+    duration: 600,
+    easing: 'ease-in-out',
+    once: true
+});
+
+// Initialize tooltips
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl);
+});
+
+// Auto-submit form on filter change
+document.querySelectorAll('select[name="category"], select[name="sort"]').forEach(select => {
+    select.addEventListener('change', function() {
+        this.form.submit();
+    });
+});
+
+// Smooth scroll to category
+function scrollToCategory(category) {
+    document.querySelector(`[data-category="${category}"]`).scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+    });
+}
+
+// Item detail modal functionality
+function showItemDetails(itemId) {
+    // This would fetch item details and show in modal
+    // For now, just show a placeholder
+    $('#itemDetailModal').modal('show');
+}
+
+// Quantity controls
+document.querySelectorAll('.quantity-controls').forEach(control => {
+    const decreaseBtn = control.querySelector('.decrease-qty');
+    const increaseBtn = control.querySelector('.increase-qty');
+    const quantityDisplay = control.parentNode.querySelector('.quantity-display');
+    let quantity = 0;
+    
+    decreaseBtn.addEventListener('click', function() {
+        if (quantity > 0) {
+            quantity--;
+            quantityDisplay.textContent = quantity;
+            decreaseBtn.disabled = quantity === 0;
+        }
+    });
+    
+    increaseBtn.addEventListener('click', function() {
+        quantity++;
+        quantityDisplay.textContent = quantity;
+        decreaseBtn.disabled = false;
+    });
+});
+
+// Loading state for add to cart buttons
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const originalContent = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Adding...';
+            this.disabled = true;
+            
+            setTimeout(() => {
+                this.innerHTML = originalContent;
+                this.disabled = false;
+            }, 1000);
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,621 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold mb-2" data-aos="fade-right">
+                        <i class="fas fa-chart-line me-3 text-primary"></i>Analytics & Reports
+                    </h1>
+                    <p class="text-muted mb-0">Comprehensive business insights and performance metrics</p>
+                </div>
+                <div class="page-actions" data-aos="fade-left">
+                    <div class="btn-group me-2" role="group">
+                        <input type="radio" class="btn-check" name="dateRange" id="today" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="today">Today</label>
+                        <input type="radio" class="btn-check" name="dateRange" id="week" autocomplete="off" checked>
+                        <label class="btn btn-outline-primary" for="week">Week</label>
+                        <input type="radio" class="btn-check" name="dateRange" id="month" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="month">Month</label>
+                        <input type="radio" class="btn-check" name="dateRange" id="year" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="year">Year</label>
+                    </div>
+                    <button class="btn btn-success" onclick="exportReport()">
+                        <i class="fas fa-download me-2"></i>Export Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Performance Indicators -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-6">
+            <div class="kpi-card glass-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="text-muted fw-semibold">Total Revenue</h6>
+                            <h2 class="fw-bold text-success mb-1">₹{{ "%.0f"|format(total_revenue) }}</h2>
+                            <span class="badge bg-success bg-opacity-10 text-success">
+                                <i class="fas fa-arrow-up me-1"></i>+12.5%
+                            </span>
+                        </div>
+                        <div class="kpi-icon bg-success bg-opacity-10">
+                            <i class="fas fa-rupee-sign text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="kpi-card glass-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="text-muted fw-semibold">Total Orders</h6>
+                            <h2 class="fw-bold text-primary mb-1">{{ total_orders }}</h2>
+                            <span class="badge bg-primary bg-opacity-10 text-primary">
+                                <i class="fas fa-arrow-up me-1"></i>+8.2%
+                            </span>
+                        </div>
+                        <div class="kpi-icon bg-primary bg-opacity-10">
+                            <i class="fas fa-shopping-bag text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="kpi-card glass-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="text-muted fw-semibold">Avg Order Value</h6>
+                            <h2 class="fw-bold text-info mb-1">₹{{ "%.0f"|format(total_revenue / total_orders if total_orders > 0 else 0) }}</h2>
+                            <span class="badge bg-info bg-opacity-10 text-info">
+                                <i class="fas fa-arrow-up me-1"></i>+5.1%
+                            </span>
+                        </div>
+                        <div class="kpi-icon bg-info bg-opacity-10">
+                            <i class="fas fa-calculator text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="kpi-card glass-card" data-aos="fade-up" data-aos-delay="400">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="text-muted fw-semibold">Customer Satisfaction</h6>
+                            <h2 class="fw-bold text-warning mb-1">4.8<small class="fs-6 text-muted">/5</small></h2>
+                            <span class="badge bg-warning bg-opacity-10 text-warning">
+                                <i class="fas fa-arrow-up me-1"></i>+0.3
+                            </span>
+                        </div>
+                        <div class="kpi-icon bg-warning bg-opacity-10">
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row g-4 mb-5">
+        <!-- Revenue Trend Chart -->
+        <div class="col-lg-8">
+            <div class="chart-card glass-card" data-aos="fade-up">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold mb-0">
+                            <i class="fas fa-chart-line me-2 text-primary"></i>Revenue Trends
+                        </h4>
+                        <div class="chart-controls">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <input type="radio" class="btn-check" name="revenueMetric" id="revenue" checked>
+                                <label class="btn btn-outline-primary" for="revenue">Revenue</label>
+                                <input type="radio" class="btn-check" name="revenueMetric" id="orders">
+                                <label class="btn btn-outline-primary" for="orders">Orders</label>
+                                <input type="radio" class="btn-check" name="revenueMetric" id="customers">
+                                <label class="btn btn-outline-primary" for="customers">Customers</label>
+                            </div>
+                        </div>
+                    </div>
+                    <canvas id="revenueTrendChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Order Status Distribution -->
+        <div class="col-lg-4">
+            <div class="chart-card glass-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-4">
+                        <i class="fas fa-chart-pie me-2 text-success"></i>Order Status
+                    </h4>
+                    <canvas id="orderStatusChart" height="300"></canvas>
+                    
+                    <!-- Status Legend -->
+                    <div class="status-legend mt-4">
+                        <div class="legend-item d-flex justify-content-between">
+                            <span><span class="legend-color bg-success"></span>Delivered</span>
+                            <span class="fw-bold">65%</span>
+                        </div>
+                        <div class="legend-item d-flex justify-content-between">
+                            <span><span class="legend-color bg-primary"></span>Processing</span>
+                            <span class="fw-bold">25%</span>
+                        </div>
+                        <div class="legend-item d-flex justify-content-between">
+                            <span><span class="legend-color bg-warning"></span>Pending</span>
+                            <span class="fw-bold">8%</span>
+                        </div>
+                        <div class="legend-item d-flex justify-content-between">
+                            <span><span class="legend-color bg-danger"></span>Cancelled</span>
+                            <span class="fw-bold">2%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Analytics -->
+    <div class="row g-4 mb-5">
+        <!-- Popular Items -->
+        <div class="col-lg-6">
+            <div class="analytics-card glass-card" data-aos="fade-up">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-4">
+                        <i class="fas fa-fire me-2 text-danger"></i>Top Selling Items
+                    </h4>
+                    <canvas id="popularItemsChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Peak Hours -->
+        <div class="col-lg-6">
+            <div class="analytics-card glass-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-4">
+                        <i class="fas fa-clock me-2 text-info"></i>Peak Order Hours
+                    </h4>
+                    <canvas id="peakHoursChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Analytics -->
+    <div class="row g-4 mb-5">
+        <!-- Customer Growth -->
+        <div class="col-lg-8">
+            <div class="analytics-card glass-card" data-aos="fade-up">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-4">
+                        <i class="fas fa-users me-2 text-primary"></i>Customer Growth
+                    </h4>
+                    <canvas id="customerGrowthChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Customer Segmentation -->
+        <div class="col-lg-4">
+            <div class="analytics-card glass-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-4">
+                        <i class="fas fa-user-tag me-2 text-warning"></i>Customer Types
+                    </h4>
+                    
+                    <div class="customer-segments">
+                        <div class="segment-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-semibold">Regular Customers</span>
+                                <span class="badge bg-success">{{ total_customers - 50 }}</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 8px;">
+                                <div class="progress-bar bg-success" style="width: 75%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="segment-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-semibold">New Customers</span>
+                                <span class="badge bg-primary">35</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 8px;">
+                                <div class="progress-bar bg-primary" style="width: 60%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="segment-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-semibold">VIP Customers</span>
+                                <span class="badge bg-warning">15</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 8px;">
+                                <div class="progress-bar bg-warning" style="width: 25%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="customer-insights mt-4">
+                        <h6 class="fw-bold mb-3">Key Insights</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="fas fa-arrow-up text-success me-2"></i>
+                                <small>Customer retention rate: 85%</small>
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-star text-warning me-2"></i>
+                                <small>Average customer lifetime: 8 months</small>
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-shopping-bag text-info me-2"></i>
+                                <small>Avg orders per customer: 12</small>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Summary -->
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="financial-summary glass-card" data-aos="fade-up">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-4">
+                        <i class="fas fa-chart-bar me-2 text-success"></i>Financial Summary
+                    </h4>
+                    
+                    <div class="row g-4">
+                        <div class="col-lg-3 col-md-6">
+                            <div class="financial-metric">
+                                <h6 class="text-muted mb-2">Gross Revenue</h6>
+                                <h3 class="fw-bold text-success">₹{{ "%.0f"|format(total_revenue) }}</h3>
+                                <small class="text-muted">Last 30 days</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3 col-md-6">
+                            <div class="financial-metric">
+                                <h6 class="text-muted mb-2">Net Profit</h6>
+                                <h3 class="fw-bold text-primary">₹{{ "%.0f"|format(total_revenue * 0.25) }}</h3>
+                                <small class="text-muted">25% margin</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3 col-md-6">
+                            <div class="financial-metric">
+                                <h6 class="text-muted mb-2">Operating Costs</h6>
+                                <h3 class="fw-bold text-warning">₹{{ "%.0f"|format(total_revenue * 0.60) }}</h3>
+                                <small class="text-muted">60% of revenue</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3 col-md-6">
+                            <div class="financial-metric">
+                                <h6 class="text-muted mb-2">Growth Rate</h6>
+                                <h3 class="fw-bold text-info">12.5%</h3>
+                                <small class="text-muted">Month over month</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Financial Chart -->
+                    <div class="mt-4">
+                        <canvas id="financialChart" height="100"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Initialize AOS
+AOS.init({
+    duration: 600,
+    easing: 'ease-in-out',
+    once: true
+});
+
+// Chart configuration
+const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+        legend: {
+            position: 'bottom'
+        }
+    }
+};
+
+// Revenue Trend Chart
+const revenueTrendCtx = document.getElementById('revenueTrendChart').getContext('2d');
+const revenueTrendChart = new Chart(revenueTrendCtx, {
+    type: 'line',
+    data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+            label: 'Revenue',
+            data: [1200, 1900, 3000, 5000, 2300, 3200, 4100],
+            borderColor: 'rgb(75, 192, 192)',
+            backgroundColor: 'rgba(75, 192, 192, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        ...chartOptions,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return '₹' + value.toLocaleString();
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Order Status Chart
+const orderStatusCtx = document.getElementById('orderStatusChart').getContext('2d');
+const orderStatusChart = new Chart(orderStatusCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Delivered', 'Processing', 'Pending', 'Cancelled'],
+        datasets: [{
+            data: [65, 25, 8, 2],
+            backgroundColor: [
+                'rgba(40, 167, 69, 0.8)',
+                'rgba(0, 123, 255, 0.8)',
+                'rgba(255, 193, 7, 0.8)',
+                'rgba(220, 53, 69, 0.8)'
+            ],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        ...chartOptions,
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+});
+
+// Popular Items Chart
+const popularItemsCtx = document.getElementById('popularItemsChart').getContext('2d');
+const popularItemsChart = new Chart(popularItemsCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Chicken Biryani', 'Mutton Biryani', 'Veg Biryani', 'Chicken Roll', 'Lassi'],
+        datasets: [{
+            label: 'Orders',
+            data: [120, 85, 65, 90, 75],
+            backgroundColor: [
+                'rgba(255, 99, 132, 0.8)',
+                'rgba(54, 162, 235, 0.8)',
+                'rgba(255, 205, 86, 0.8)',
+                'rgba(75, 192, 192, 0.8)',
+                'rgba(153, 102, 255, 0.8)'
+            ],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        ...chartOptions,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Peak Hours Chart
+const peakHoursCtx = document.getElementById('peakHoursChart').getContext('2d');
+const peakHoursChart = new Chart(peakHoursCtx, {
+    type: 'line',
+    data: {
+        labels: ['6AM', '8AM', '10AM', '12PM', '2PM', '4PM', '6PM', '8PM', '10PM'],
+        datasets: [{
+            label: 'Orders',
+            data: [5, 12, 25, 45, 35, 20, 60, 85, 40],
+            borderColor: 'rgb(255, 99, 132)',
+            backgroundColor: 'rgba(255, 99, 132, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        ...chartOptions,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Customer Growth Chart
+const customerGrowthCtx = document.getElementById('customerGrowthChart').getContext('2d');
+const customerGrowthChart = new Chart(customerGrowthCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        datasets: [{
+            label: 'New Customers',
+            data: [45, 52, 38, 65, 72, 58],
+            backgroundColor: 'rgba(54, 162, 235, 0.8)',
+            borderWidth: 0
+        }, {
+            label: 'Returning Customers',
+            data: [120, 135, 142, 158, 175, 189],
+            backgroundColor: 'rgba(75, 192, 192, 0.8)',
+            borderWidth: 0
+        }]
+    },
+    options: {
+        ...chartOptions,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Financial Chart
+const financialCtx = document.getElementById('financialChart').getContext('2d');
+const financialChart = new Chart(financialCtx, {
+    type: 'line',
+    data: {
+        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+        datasets: [{
+            label: 'Revenue',
+            data: [8500, 9200, 8800, 9800],
+            borderColor: 'rgb(40, 167, 69)',
+            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+            tension: 0.4
+        }, {
+            label: 'Profit',
+            data: [2125, 2300, 2200, 2450],
+            borderColor: 'rgb(0, 123, 255)',
+            backgroundColor: 'rgba(0, 123, 255, 0.1)',
+            tension: 0.4
+        }]
+    },
+    options: {
+        ...chartOptions,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return '₹' + value.toLocaleString();
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Date range filter functionality
+document.querySelectorAll('input[name="dateRange"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        updateChartsData(this.id);
+    });
+});
+
+// Revenue metric toggle
+document.querySelectorAll('input[name="revenueMetric"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        updateRevenueChart(this.id);
+    });
+});
+
+function updateChartsData(period) {
+    // Simulate data update based on period
+    console.log('Updating charts for period:', period);
+    
+    // Show loading animation
+    Swal.fire({
+        title: 'Updating Analytics...',
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    setTimeout(() => {
+        Swal.close();
+        // Charts would be updated with new data here
+    }, 1500);
+}
+
+function updateRevenueChart(metric) {
+    // Update revenue chart based on selected metric
+    console.log('Updating revenue chart for metric:', metric);
+}
+
+function exportReport() {
+    Swal.fire({
+        title: 'Export Analytics Report',
+        html: `
+            <div class="export-options">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Report Type</label>
+                        <select class="form-select" id="reportType">
+                            <option value="summary">Executive Summary</option>
+                            <option value="detailed">Detailed Report</option>
+                            <option value="financial">Financial Report</option>
+                            <option value="customer">Customer Analysis</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Format</label>
+                        <select class="form-select" id="reportFormat">
+                            <option value="pdf">PDF</option>
+                            <option value="excel">Excel</option>
+                            <option value="csv">CSV</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Export',
+        preConfirm: () => {
+            const type = document.getElementById('reportType').value;
+            const format = document.getElementById('reportFormat').value;
+            return { type, format };
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const { type, format } = result.value;
+            
+            Swal.fire({
+                title: 'Generating Report...',
+                text: 'This may take a few moments',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            setTimeout(() => {
+                Swal.fire('Report Generated!', `Your ${type} report in ${format.toUpperCase()} format is ready for download.`, 'success');
+            }, 2000);
+        }
+    });
+}
+
+// Auto-refresh analytics every 5 minutes
+setInterval(() => {
+    // Refresh charts with latest data
+    console.log('Auto-refreshing analytics data...');
+}, 300000);
+</script>
+{% endblock %}

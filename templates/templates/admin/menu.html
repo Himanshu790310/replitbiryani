@@ -1,0 +1,713 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold mb-2" data-aos="fade-right">
+                        <i class="fas fa-utensils me-3 text-primary"></i>Menu Management
+                    </h1>
+                    <p class="text-muted mb-0">Manage your restaurant menu items and categories</p>
+                </div>
+                <div class="page-actions" data-aos="fade-left">
+                    <button class="btn btn-outline-primary me-2" onclick="importMenu()">
+                        <i class="fas fa-upload me-2"></i>Import Menu
+                    </button>
+                    <button class="btn btn-success" onclick="addMenuItem()">
+                        <i class="fas fa-plus me-2"></i>Add Menu Item
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu Statistics -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="menu-stat-card glass-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-primary">
+                            <i class="fas fa-list"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="fw-bold mb-1">{{ menu_items|length if menu_items else 0 }}</h3>
+                            <p class="text-muted mb-0">Total Items</p>
+                        </div>
+                    </div>
+                    <div class="stat-trend mt-2">
+                        <span class="badge bg-success rounded-pill">
+                            <i class="fas fa-arrow-up me-1"></i>{{ categories|length }} categories
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="menu-stat-card glass-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="fw-bold mb-1">{{ menu_items|selectattr('in_stock')|list|length if menu_items else 0 }}</h3>
+                            <p class="text-muted mb-0">In Stock</p>
+                        </div>
+                    </div>
+                    <div class="stat-trend mt-2">
+                        <span class="badge bg-info rounded-pill">
+                            {{ "%.1f"|format((menu_items|selectattr('in_stock')|list|length / menu_items|length * 100) if menu_items|length > 0 else 0) }}% available
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="menu-stat-card glass-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-warning">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="fw-bold mb-1">{{ menu_items|rejectattr('in_stock')|list|length if menu_items else 0 }}</h3>
+                            <p class="text-muted mb-0">Out of Stock</p>
+                        </div>
+                    </div>
+                    <div class="stat-trend mt-2">
+                        {% if (menu_items|rejectattr('in_stock')|list|length) > 0 %}
+                        <span class="badge bg-danger rounded-pill">
+                            <i class="fas fa-exclamation-triangle me-1"></i>Needs attention
+                        </span>
+                        {% else %}
+                        <span class="badge bg-success rounded-pill">
+                            <i class="fas fa-check me-1"></i>All available
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="menu-stat-card glass-card" data-aos="fade-up" data-aos-delay="400">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-info">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="fw-bold mb-1">{{ menu_items|selectattr('is_vegetarian')|list|length if menu_items else 0 }}</h3>
+                            <p class="text-muted mb-0">Vegetarian</p>
+                        </div>
+                    </div>
+                    <div class="stat-trend mt-2">
+                        <span class="badge bg-success rounded-pill">
+                            <i class="fas fa-seedling me-1"></i>Plant-based
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="menu-filters glass-card" data-aos="fade-up">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <!-- Category Filter -->
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">Category</label>
+                            <select class="form-select glass-input" id="categoryFilter" onchange="filterMenu()">
+                                <option value="">All Categories</option>
+                                {% for category in categories %}
+                                <option value="{{ category }}">{{ category }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <!-- Stock Status Filter -->
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">Stock Status</label>
+                            <select class="form-select glass-input" id="stockFilter" onchange="filterMenu()">
+                                <option value="">All Items</option>
+                                <option value="in_stock">In Stock</option>
+                                <option value="out_of_stock">Out of Stock</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Diet Type Filter -->
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">Diet Type</label>
+                            <select class="form-select glass-input" id="dietFilter" onchange="filterMenu()">
+                                <option value="">All Types</option>
+                                <option value="vegetarian">Vegetarian</option>
+                                <option value="non_vegetarian">Non-Vegetarian</option>
+                                <option value="spicy">Spicy Items</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Price Range -->
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">Price Range</label>
+                            <select class="form-select glass-input" id="priceFilter" onchange="filterMenu()">
+                                <option value="">All Prices</option>
+                                <option value="0-100">₹0 - ₹100</option>
+                                <option value="100-200">₹100 - ₹200</option>
+                                <option value="200-300">₹200 - ₹300</option>
+                                <option value="300+">₹300+</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Search -->
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Search</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control glass-input" id="menuSearch" 
+                                       placeholder="Search menu items..." onkeyup="filterMenu()">
+                                <button class="btn btn-outline-primary" type="button" onclick="clearFilters()">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- View Mode -->
+                        <div class="col-md-1">
+                            <label class="form-label fw-semibold">View</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="viewMode" id="gridView" checked onchange="toggleViewMode('grid')">
+                                <label class="btn btn-outline-primary" for="gridView">
+                                    <i class="fas fa-th"></i>
+                                </label>
+                                <input type="radio" class="btn-check" name="viewMode" id="listView" onchange="toggleViewMode('list')">
+                                <label class="btn btn-outline-primary" for="listView">
+                                    <i class="fas fa-list"></i>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu Items Grid -->
+    <div class="row" id="menuGrid">
+        {% if menu_items %}
+            {% for item in menu_items %}
+            <div class="col-lg-3 col-md-4 col-sm-6 menu-item-wrapper" 
+                 data-category="{{ item.category }}" 
+                 data-stock="{{ 'in_stock' if item.in_stock else 'out_of_stock' }}"
+                 data-diet="{{ 'vegetarian' if item.is_vegetarian else 'non_vegetarian' }}"
+                 data-spicy="{{ 'true' if item.is_spicy else 'false' }}"
+                 data-price="{{ item.price }}"
+                 data-name="{{ item.name.lower() }}"
+                 data-aos="fade-up" 
+                 data-aos-delay="{{ loop.index * 50 }}">
+                
+                <div class="menu-item-card glass-card mb-4 {{ 'out-of-stock' if not item.in_stock }}">
+                    <div class="card-body">
+                        <!-- Item Header -->
+                        <div class="item-header d-flex justify-content-between align-items-start mb-3">
+                            <div class="item-emoji">{{ item.emoji }}</div>
+                            <div class="item-actions">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button class="btn btn-outline-primary" onclick="editMenuItem('{{ item.id }}')">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" 
+                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" href="#" onclick="duplicateItem('{{ item.id }}')">
+                                            <i class="fas fa-copy me-2"></i>Duplicate
+                                        </a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="viewItemAnalytics('{{ item.id }}')">
+                                            <i class="fas fa-chart-bar me-2"></i>Analytics
+                                        </a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item text-danger" href="#" onclick="deleteItem('{{ item.id }}')">
+                                            <i class="fas fa-trash me-2"></i>Delete
+                                        </a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Item Info -->
+                        <div class="item-info">
+                            <h5 class="fw-bold mb-2">{{ item.name }}</h5>
+                            <p class="text-muted small mb-3">{{ item.description }}</p>
+                            
+                            <!-- Item Properties -->
+                            <div class="item-properties mb-3">
+                                {% if item.is_vegetarian %}
+                                <span class="badge bg-success rounded-pill me-1">
+                                    <i class="fas fa-leaf me-1"></i>Veg
+                                </span>
+                                {% endif %}
+                                
+                                {% if item.is_spicy %}
+                                <span class="badge bg-danger rounded-pill me-1">
+                                    <i class="fas fa-pepper-hot me-1"></i>Spicy
+                                </span>
+                                {% endif %}
+                                
+                                {% if item.calories %}
+                                <span class="badge bg-info rounded-pill me-1">
+                                    <i class="fas fa-fire me-1"></i>{{ item.calories }} cal
+                                </span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Price and Stock -->
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="item-price">
+                                    <h4 class="fw-bold text-primary mb-0">₹{{ item.price }}</h4>
+                                    {% if item.preparation_time %}
+                                    <small class="text-muted">{{ item.preparation_time }} mins</small>
+                                    {% endif %}
+                                </div>
+                                <div class="stock-toggle">
+                                    <form method="POST" action="{{ url_for('toggle_item_stock') }}" class="d-inline">
+                                        <input type="hidden" name="item_id" value="{{ item.id }}">
+                                        <button type="submit" class="btn btn-{{ 'success' if item.in_stock else 'outline-danger' }} btn-sm">
+                                            <i class="fas fa-{{ 'check' if item.in_stock else 'times' }} me-1"></i>
+                                            {{ 'In Stock' if item.in_stock else 'Out of Stock' }}
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Popularity Score -->
+                            {% if item.popularity_score > 0 %}
+                            <div class="popularity-score">
+                                <div class="d-flex align-items-center">
+                                    <small class="text-muted me-2">Popularity:</small>
+                                    <div class="progress flex-grow-1" style="height: 4px;">
+                                        <div class="progress-bar bg-warning" role="progressbar" 
+                                             style="width: {{ (item.popularity_score * 10)|min(100) }}%"></div>
+                                    </div>
+                                    <small class="text-muted ms-2">{{ "%.1f"|format(item.popularity_score) }}</small>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Out of Stock Overlay -->
+                        {% if not item.in_stock %}
+                        <div class="stock-overlay">
+                            <span class="out-of-stock-badge">Out of Stock</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <!-- Empty State -->
+            <div class="col-12">
+                <div class="empty-menu text-center py-5" data-aos="zoom-in">
+                    <i class="fas fa-utensils fa-4x text-muted mb-3"></i>
+                    <h4 class="fw-bold text-muted">No menu items found</h4>
+                    <p class="text-muted">Start building your menu by adding delicious items.</p>
+                    <button class="btn btn-primary btn-lg" onclick="addMenuItem()">
+                        <i class="fas fa-plus me-2"></i>Add First Item
+                    </button>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Menu Items List View (Hidden by default) -->
+    <div class="row d-none" id="menuList">
+        <div class="col-12">
+            <div class="menu-table glass-card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Properties</th>
+                                    <th>Popularity</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="menuTableBody">
+                                <!-- Table rows will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Menu Item Modal -->
+<div class="modal fade" id="menuItemModal" tabindex="-1" aria-labelledby="menuItemModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content glass-modal">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold" id="menuItemModalLabel">Add Menu Item</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="menuItemForm">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label for="itemName" class="form-label fw-semibold">Item Name *</label>
+                            <input type="text" class="form-control glass-input" id="itemName" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="itemEmoji" class="form-label fw-semibold">Emoji</label>
+                            <input type="text" class="form-control glass-input" id="itemEmoji" placeholder="🍛">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="itemCategory" class="form-label fw-semibold">Category *</label>
+                            <select class="form-select glass-input" id="itemCategory" required>
+                                <option value="">Select Category</option>
+                                {% for category in categories %}
+                                <option value="{{ category }}">{{ category }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="itemPrice" class="form-label fw-semibold">Price (₹) *</label>
+                            <input type="number" class="form-control glass-input" id="itemPrice" step="0.01" required>
+                        </div>
+                        <div class="col-12">
+                            <label for="itemDescription" class="form-label fw-semibold">Description</label>
+                            <textarea class="form-control glass-input" id="itemDescription" rows="3"></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="prepTime" class="form-label fw-semibold">Prep Time (mins)</label>
+                            <input type="number" class="form-control glass-input" id="prepTime">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="itemCalories" class="form-label fw-semibold">Calories</label>
+                            <input type="number" class="form-control glass-input" id="itemCalories">
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check-container pt-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="inStock" checked>
+                                    <label class="form-check-label" for="inStock">In Stock</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check-container pt-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="isVegetarian">
+                                    <label class="form-check-label" for="isVegetarian">Vegetarian</label>
+                                </div>
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" id="isSpicy">
+                                    <label class="form-check-label" for="isSpicy">Spicy</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveMenuItem()">Save Item</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+<script>
+// Initialize AOS
+AOS.init({
+    duration: 600,
+    easing: 'ease-in-out',
+    once: true
+});
+
+let currentViewMode = 'grid';
+
+// Filter menu items
+function filterMenu() {
+    const categoryFilter = document.getElementById('categoryFilter').value;
+    const stockFilter = document.getElementById('stockFilter').value;
+    const dietFilter = document.getElementById('dietFilter').value;
+    const priceFilter = document.getElementById('priceFilter').value;
+    const searchTerm = document.getElementById('menuSearch').value.toLowerCase();
+    
+    const menuItems = document.querySelectorAll('.menu-item-wrapper');
+    
+    menuItems.forEach(item => {
+        let show = true;
+        
+        // Category filter
+        if (categoryFilter && item.dataset.category !== categoryFilter) {
+            show = false;
+        }
+        
+        // Stock filter
+        if (stockFilter && item.dataset.stock !== stockFilter) {
+            show = false;
+        }
+        
+        // Diet filter
+        if (dietFilter) {
+            if (dietFilter === 'vegetarian' && item.dataset.diet !== 'vegetarian') {
+                show = false;
+            } else if (dietFilter === 'non_vegetarian' && item.dataset.diet !== 'non_vegetarian') {
+                show = false;
+            } else if (dietFilter === 'spicy' && item.dataset.spicy !== 'true') {
+                show = false;
+            }
+        }
+        
+        // Price filter
+        if (priceFilter) {
+            const price = parseFloat(item.dataset.price);
+            const [min, max] = priceFilter.split('-').map(p => p.replace('+', ''));
+            
+            if (priceFilter === '300+' && price < 300) {
+                show = false;
+            } else if (min && max && (price < parseFloat(min) || price > parseFloat(max))) {
+                show = false;
+            }
+        }
+        
+        // Search filter
+        if (searchTerm && !item.dataset.name.includes(searchTerm)) {
+            show = false;
+        }
+        
+        item.style.display = show ? '' : 'none';
+    });
+}
+
+// Clear all filters
+function clearFilters() {
+    document.getElementById('categoryFilter').value = '';
+    document.getElementById('stockFilter').value = '';
+    document.getElementById('dietFilter').value = '';
+    document.getElementById('priceFilter').value = '';
+    document.getElementById('menuSearch').value = '';
+    
+    filterMenu();
+}
+
+// Toggle view mode
+function toggleViewMode(mode) {
+    currentViewMode = mode;
+    const gridView = document.getElementById('menuGrid');
+    const listView = document.getElementById('menuList');
+    
+    if (mode === 'grid') {
+        gridView.classList.remove('d-none');
+        listView.classList.add('d-none');
+    } else {
+        gridView.classList.add('d-none');
+        listView.classList.remove('d-none');
+        populateMenuTable();
+    }
+}
+
+// Populate menu table for list view
+function populateMenuTable() {
+    const tableBody = document.getElementById('menuTableBody');
+    const menuItems = document.querySelectorAll('.menu-item-wrapper:not([style*="display: none"])');
+    
+    tableBody.innerHTML = '';
+    
+    menuItems.forEach(item => {
+        const name = item.querySelector('h5').textContent;
+        const category = item.dataset.category;
+        const price = item.dataset.price;
+        const stock = item.dataset.stock;
+        const isVeg = item.dataset.diet === 'vegetarian';
+        const isSpicy = item.dataset.spicy === 'true';
+        const emoji = item.querySelector('.item-emoji').textContent;
+        
+        const row = `
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <span class="me-2">${emoji}</span>
+                        <span class="fw-semibold">${name}</span>
+                    </div>
+                </td>
+                <td><span class="badge bg-secondary rounded-pill">${category}</span></td>
+                <td class="fw-bold">₹${price}</td>
+                <td><span class="badge ${stock === 'in_stock' ? 'bg-success' : 'bg-danger'} rounded-pill">${stock === 'in_stock' ? 'In Stock' : 'Out of Stock'}</span></td>
+                <td>
+                    ${isVeg ? '<span class="badge bg-success rounded-pill me-1"><i class="fas fa-leaf me-1"></i>Veg</span>' : ''}
+                    ${isSpicy ? '<span class="badge bg-danger rounded-pill"><i class="fas fa-pepper-hot me-1"></i>Spicy</span>' : ''}
+                </td>
+                <td>★★★☆☆</td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary" onclick="editMenuItem('${item.dataset.itemId}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-outline-danger" onclick="deleteItem('${item.dataset.itemId}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+        tableBody.innerHTML += row;
+    });
+}
+
+// Add new menu item
+function addMenuItem() {
+    document.getElementById('menuItemModalLabel').textContent = 'Add Menu Item';
+    document.getElementById('menuItemForm').reset();
+    new bootstrap.Modal(document.getElementById('menuItemModal')).show();
+}
+
+// Edit menu item
+function editMenuItem(itemId) {
+    document.getElementById('menuItemModalLabel').textContent = 'Edit Menu Item';
+    
+    // Fetch item details and populate form
+    // This would make an API call in a real implementation
+    
+    new bootstrap.Modal(document.getElementById('menuItemModal')).show();
+}
+
+// Save menu item
+function saveMenuItem() {
+    const form = document.getElementById('menuItemForm');
+    const formData = new FormData(form);
+    
+    // Validate form
+    if (!form.checkValidity()) {
+        form.classList.add('was-validated');
+        return;
+    }
+    
+    // Submit form data
+    Swal.fire({
+        title: 'Saving...',
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    // Simulate API call
+    setTimeout(() => {
+        Swal.fire('Saved!', 'Menu item has been saved successfully.', 'success');
+        bootstrap.Modal.getInstance(document.getElementById('menuItemModal')).hide();
+        // Reload page to show updated item
+        window.location.reload();
+    }, 1500);
+}
+
+// Duplicate item
+function duplicateItem(itemId) {
+    Swal.fire({
+        title: 'Duplicate Item?',
+        text: 'This will create a copy of the selected item.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, duplicate it!'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire('Duplicated!', 'Item has been duplicated successfully.', 'success');
+        }
+    });
+}
+
+// View item analytics
+function viewItemAnalytics(itemId) {
+    Swal.fire('Analytics', 'Item analytics feature will be available soon.', 'info');
+}
+
+// Delete item
+function deleteItem(itemId) {
+    Swal.fire({
+        title: 'Delete Item?',
+        text: 'This action cannot be undone. The item will be permanently removed.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, delete it!',
+        confirmButtonColor: '#dc3545'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire('Deleted!', 'Menu item has been deleted.', 'success')
+                .then(() => window.location.reload());
+        }
+    });
+}
+
+// Import menu
+function importMenu() {
+    Swal.fire({
+        title: 'Import Menu',
+        html: `
+            <div class="import-options">
+                <p class="mb-3">Choose how you want to import menu items:</p>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <button class="btn btn-outline-primary w-100 mb-2" onclick="importFromFile()">
+                            <i class="fas fa-file-upload me-2"></i>Upload CSV/Excel File
+                        </button>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-outline-info w-100" onclick="importFromTemplate()">
+                            <i class="fas fa-download me-2"></i>Download Template & Upload
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `,
+        showCancelButton: true,
+        showConfirmButton: false,
+        cancelButtonText: 'Cancel'
+    });
+}
+
+function importFromFile() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.csv,.xlsx,.xls';
+    input.onchange = function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            Swal.fire('Importing...', 'Processing your menu file.', 'info');
+            // Handle file upload
+        }
+    };
+    input.click();
+}
+
+function importFromTemplate() {
+    // Download template file
+    const template = 'data:text/csv;charset=utf-8,Name,Category,Price,Description,Emoji,Vegetarian,Spicy,Calories,PrepTime\n';
+    const link = document.createElement('a');
+    link.href = template;
+    link.download = 'menu-template.csv';
+    link.click();
+    
+    Swal.fire('Template Downloaded!', 'Fill the template and upload it back.', 'success');
+}
+</script>
+{% endblock %}

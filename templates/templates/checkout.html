@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold mb-4" data-aos="fade-up">
+                <i class="fas fa-credit-card me-3"></i>Checkout
+            </h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Checkout Form -->
+        <div class="col-lg-8">
+            <form method="POST" action="{{ url_for('place_order') }}" id="checkoutForm">
+                <!-- Customer Information -->
+                <div class="checkout-section glass-card mb-4" data-aos="fade-up">
+                    <div class="card-body">
+                        <h4 class="fw-bold mb-4">
+                            <i class="fas fa-user me-2"></i>Customer Information
+                        </h4>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="customer_name" class="form-label fw-semibold">Full Name *</label>
+                                <input type="text" class="form-control glass-input" id="customer_name" 
+                                       name="customer_name" required
+                                       value="{{ get_current_user().full_name if get_current_user() }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="customer_phone" class="form-label fw-semibold">Phone Number *</label>
+                                <input type="tel" class="form-control glass-input" id="customer_phone" 
+                                       name="customer_phone" required pattern="[0-9]{10}"
+                                       value="{{ get_current_user().phone if get_current_user() }}">
+                            </div>
+                            <div class="col-12">
+                                <label for="customer_email" class="form-label fw-semibold">Email Address</label>
+                                <input type="email" class="form-control glass-input" id="customer_email" 
+                                       name="customer_email"
+                                       value="{{ get_current_user().email if get_current_user() }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delivery Address -->
+                <div class="checkout-section glass-card mb-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-body">
+                        <h4 class="fw-bold mb-4">
+                            <i class="fas fa-map-marker-alt me-2"></i>Delivery Address
+                        </h4>
+                        
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="customer_address" class="form-label fw-semibold">Complete Address *</label>
+                                <textarea class="form-control glass-input" id="customer_address" 
+                                          name="customer_address" rows="3" required 
+                                          placeholder="House/Flat No., Street, Landmark, Area, City, Pincode">{{ get_current_user().address if get_current_user() }}</textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="delivery_zone" class="form-label fw-semibold">Delivery Area</label>
+                                <select class="form-select glass-input" id="delivery_zone" name="delivery_zone" onchange="updateDeliveryFee()">
+                                    <option value="">Select delivery area</option>
+                                    {% for zone in delivery_zones %}
+                                    <option value="{{ zone.id }}" data-fee="{{ zone.delivery_fee }}" data-min="{{ zone.min_order_amount }}">
+                                        {{ zone.name }} (₹{{ zone.delivery_fee }} delivery fee)
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <small class="text-muted">Select your area for accurate delivery charges</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="special_instructions" class="form-label fw-semibold">Special Instructions</label>
+                                <input type="text" class="form-control glass-input" id="special_instructions" 
+                                       name="special_instructions" placeholder="e.g., Ring the bell, Call on arrival">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="checkout-section glass-card mb-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="card-body">
+                        <h4 class="fw-bold mb-4">
+                            <i class="fas fa-payment me-2"></i>Payment Method
+                        </h4>
+                        
+                        <div class="payment-options">
+                            <div class="payment-option glass-card mb-3">
+                                <div class="card-body">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" 
+                                               id="upi_payment" value="upi" checked>
+                                        <label class="form-check-label fw-semibold" for="upi_payment">
+                                            <i class="fas fa-qrcode me-2 text-primary"></i>UPI Payment
+                                        </label>
+                                    </div>
+                                    <small class="text-muted ms-4">Pay using UPI apps like PhonePe, Google Pay, Paytm</small>
+                                </div>
+                            </div>
+                            
+                            <div class="payment-option glass-card mb-3">
+                                <div class="card-body">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" 
+                                               id="cod_payment" value="cod">
+                                        <label class="form-check-label fw-semibold" for="cod_payment">
+                                            <i class="fas fa-money-bill-wave me-2 text-success"></i>Cash on Delivery
+                                        </label>
+                                    </div>
+                                    <small class="text-muted ms-4">Pay when your order arrives (₹5 handling charges apply)</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coupon Code -->
+                <div class="checkout-section glass-card mb-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">
+                            <i class="fas fa-tag me-2"></i>Promo Code
+                        </h5>
+                        
+                        <div class="coupon-section">
+                            <div class="input-group">
+                                <input type="text" class="form-control glass-input" id="coupon_code" 
+                                       placeholder="Enter coupon code">
+                                <button type="button" class="btn btn-outline-primary" onclick="applyCoupon()">
+                                    Apply
+                                </button>
+                            </div>
+                            
+                            <div id="coupon-message" class="mt-2"></div>
+                            
+                            <!-- Available Coupons -->
+                            <div class="available-coupons mt-3">
+                                <h6 class="fw-semibold">Available Coupons:</h6>
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <div class="coupon-card glass-card">
+                                            <div class="card-body text-center">
+                                                <h6 class="fw-bold text-primary">WELCOME10</h6>
+                                                <small class="text-muted">10% off on first order</small>
+                                                <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
+                                                        onclick="applyCouponCode('WELCOME10')">Apply</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="coupon-card glass-card">
+                                            <div class="card-body text-center">
+                                                <h6 class="fw-bold text-success">BIRYANI50</h6>
+                                                <small class="text-muted">₹50 off above ₹500</small>
+                                                <button type="button" class="btn btn-sm btn-outline-success mt-2" 
+                                                        onclick="applyCouponCode('BIRYANI50')">Apply</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="coupon-card glass-card">
+                                            <div class="card-body text-center">
+                                                <h6 class="fw-bold text-warning">FLAT20</h6>
+                                                <small class="text-muted">20% off above ₹1000</small>
+                                                <button type="button" class="btn btn-sm btn-outline-warning mt-2" 
+                                                        onclick="applyCouponCode('FLAT20')">Apply</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hidden inputs for applied coupon -->
+                <input type="hidden" name="subtotal" value="{{ subtotal }}">
+                <input type="hidden" id="applied_coupon" name="applied_coupon" value="">
+                <input type="hidden" id="coupon_discount" name="coupon_discount" value="0">
+            </form>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+            <div class="order-summary glass-card sticky-top" data-aos="fade-left">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-4">Order Summary</h4>
+                    
+                    <!-- Cart Items -->
+                    <div class="cart-items-summary mb-4">
+                        {% for item_id, item in cart_items.items() %}
+                        <div class="item-row">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <span class="fw-semibold">{{ item.name }}</span>
+                                    <small class="text-muted"> x{{ item.quantity }}</small>
+                                </div>
+                                <span>₹{{ (item.price * item.quantity)|round(2) }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Price Breakdown -->
+                    <div class="price-breakdown">
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span id="subtotal-amount">₹{{ subtotal|round(2) }}</span>
+                        </div>
+                        
+                        <div class="summary-row">
+                            <span>Delivery Fee</span>
+                            <span id="delivery-fee">₹0</span>
+                        </div>
+                        
+                        <div class="summary-row" id="coupon-discount-row" style="display: none;">
+                            <span>Coupon Discount</span>
+                            <span class="text-success" id="coupon-discount-amount">-₹0</span>
+                        </div>
+                        
+                        <div class="summary-row">
+                            <span>Tax (5%)</span>
+                            <span id="tax-amount">₹{{ (subtotal * 0.05)|round(2) }}</span>
+                        </div>
+                        
+                        <div class="summary-row" id="cod-charges-row" style="display: none;">
+                            <span>COD Charges</span>
+                            <span id="cod-charges">₹5</span>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="summary-row total-row">
+                            <span class="fw-bold">Total Amount</span>
+                            <span class="fw-bold text-primary" id="total-amount">₹{{ (subtotal * 1.05)|round(2) }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Estimated Delivery Time -->
+                    <div class="delivery-info mt-4">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-clock text-primary me-2"></i>
+                            <span class="fw-semibold">Estimated Delivery:</span>
+                        </div>
+                        <span class="text-muted" id="delivery-time">30-45 minutes</span>
+                    </div>
+
+                    <!-- Place Order Button -->
+                    <div class="place-order-section mt-4">
+                        <button type="submit" form="checkoutForm" class="btn btn-primary btn-lg w-100 place-order-btn">
+                            <i class="fas fa-check-circle me-2"></i>Place Order
+                        </button>
+                    </div>
+
+                    <!-- Security Info -->
+                    <div class="security-info text-center mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt me-1"></i>Your order is secured with SSL encryption
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize AOS
+AOS.init({
+    duration: 600,
+    easing: 'ease-in-out',
+    once: true
+});
+
+let subtotal = {{ subtotal }};
+let deliveryFee = 0;
+let couponDiscount = 0;
+let codCharges = 0;
+
+// Update delivery fee based on selected zone
+function updateDeliveryFee() {
+    const zoneSelect = document.getElementById('delivery_zone');
+    const selectedOption = zoneSelect.options[zoneSelect.selectedIndex];
+    
+    if (selectedOption.value) {
+        deliveryFee = parseFloat(selectedOption.dataset.fee) || 0;
+        const minOrder = parseFloat(selectedOption.dataset.min) || 0;
+        
+        if (subtotal < minOrder) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Minimum Order Amount',
+                text: `Minimum order amount for this area is ₹${minOrder}`,
+                confirmButtonText: 'Add More Items',
+                showCancelButton: true,
+                cancelButtonText: 'Choose Different Area'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = "{{ url_for('menu') }}";
+                } else {
+                    zoneSelect.value = '';
+                    deliveryFee = 0;
+                }
+            });
+        }
+        
+        // Update delivery time based on zone
+        document.getElementById('delivery-time').textContent = 
+            selectedOption.textContent.includes('Center') ? '20-30 minutes' : '30-45 minutes';
+    } else {
+        deliveryFee = 0;
+        document.getElementById('delivery-time').textContent = '30-45 minutes';
+    }
+    
+    updateTotals();
+}
+
+// Update payment method charges
+document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        if (this.value === 'cod') {
+            codCharges = 5;
+            document.getElementById('cod-charges-row').style.display = 'flex';
+        } else {
+            codCharges = 0;
+            document.getElementById('cod-charges-row').style.display = 'none';
+        }
+        updateTotals();
+    });
+});
+
+// Apply coupon
+function applyCoupon() {
+    const couponCode = document.getElementById('coupon_code').value.trim();
+    if (!couponCode) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Enter Coupon Code',
+            text: 'Please enter a coupon code'
+        });
+        return;
+    }
+    
+    applyCouponCode(couponCode);
+}
+
+function applyCouponCode(code) {
+    document.getElementById('coupon_code').value = code;
+    
+    // Show loading
+    const messageDiv = document.getElementById('coupon-message');
+    messageDiv.innerHTML = '<small class="text-info"><i class="fas fa-spinner fa-spin me-1"></i>Applying coupon...</small>';
+    
+    // Make AJAX request to apply coupon
+    fetch("{{ url_for('apply_coupon') }}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `coupon_code=${code}&subtotal=${subtotal}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            couponDiscount = data.discount;
+            document.getElementById('applied_coupon').value = code;
+            document.getElementById('coupon_discount').value = couponDiscount;
+            document.getElementById('coupon-discount-row').style.display = 'flex';
+            document.getElementById('coupon-discount-amount').textContent = `-₹${couponDiscount.toFixed(2)}`;
+            
+            messageDiv.innerHTML = `<small class="text-success"><i class="fas fa-check me-1"></i>${data.message}</small>`;
+            
+            // Show success notification
+            Swal.fire({
+                icon: 'success',
+                title: 'Coupon Applied!',
+                text: `You saved ₹${couponDiscount.toFixed(2)}`,
+                timer: 2000,
+                showConfirmButton: false
+            });
+        } else {
+            messageDiv.innerHTML = `<small class="text-danger"><i class="fas fa-times me-1"></i>${data.message}</small>`;
+        }
+        updateTotals();
+    })
+    .catch(error => {
+        messageDiv.innerHTML = '<small class="text-danger"><i class="fas fa-times me-1"></i>Error applying coupon</small>';
+        console.error('Error:', error);
+    });
+}
+
+// Update all totals
+function updateTotals() {
+    const taxableAmount = subtotal + deliveryFee - couponDiscount;
+    const taxAmount = taxableAmount * 0.05;
+    const total = taxableAmount + taxAmount + codCharges;
+    
+    document.getElementById('delivery-fee').textContent = `₹${deliveryFee.toFixed(2)}`;
+    document.getElementById('tax-amount').textContent = `₹${taxAmount.toFixed(2)}`;
+    document.getElementById('cod-charges').textContent = `₹${codCharges.toFixed(2)}`;
+    document.getElementById('total-amount').textContent = `₹${total.toFixed(2)}`;
+}
+
+// Form validation
+document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+    const phone = document.getElementById('customer_phone').value;
+    const phoneRegex = /^[0-9]{10}$/;
+    
+    if (!phoneRegex.test(phone)) {
+        e.preventDefault();
+        Swal.fire({
+            icon: 'error',
+            title: 'Invalid Phone Number',
+            text: 'Please enter a valid 10-digit phone number'
+        });
+        return;
+    }
+    
+    // Show loading animation
+    const submitBtn = document.querySelector('.place-order-btn');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Placing Order...';
+    submitBtn.disabled = true;
+});
+
+// Auto-fill address for logged-in users
+document.addEventListener('DOMContentLoaded', function() {
+    // Enable form validation
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.prototype.slice.call(forms).forEach(function(form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+});
+</script>
+{% endblock %}

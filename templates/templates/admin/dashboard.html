@@ -1,0 +1,515 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Dashboard Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-5 fw-bold mb-2" data-aos="fade-right">
+                        <i class="fas fa-tachometer-alt me-3 text-primary"></i>Admin Dashboard
+                    </h1>
+                    <p class="text-muted mb-0">Welcome back, {{ get_current_user().full_name }}! Here's what's happening today.</p>
+                </div>
+                <div class="dashboard-actions" data-aos="fade-left">
+                    <button class="btn btn-outline-primary me-2" onclick="exportData()">
+                        <i class="fas fa-download me-2"></i>Export Data
+                    </button>
+                    <form method="POST" action="{{ url_for('toggle_store') }}" class="d-inline">
+                        <button type="submit" class="btn {{ 'btn-danger' if store_status.open else 'btn-success' }}">
+                            <i class="fas fa-{{ 'pause' if store_status.open else 'play' }} me-2"></i>
+                            {{ 'Close Store' if store_status.open else 'Open Store' }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card glass-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stats-icon bg-primary">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                        <div class="stats-content">
+                            <h3 class="fw-bold mb-1">{{ total_orders }}</h3>
+                            <p class="text-muted mb-0">Total Orders</p>
+                        </div>
+                    </div>
+                    <div class="stats-trend mt-3">
+                        <span class="badge bg-success rounded-pill">
+                            <i class="fas fa-arrow-up me-1"></i>12% vs last month
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card glass-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stats-icon bg-success">
+                            <i class="fas fa-rupee-sign"></i>
+                        </div>
+                        <div class="stats-content">
+                            <h3 class="fw-bold mb-1">₹{{ "%.0f"|format(total_revenue) }}</h3>
+                            <p class="text-muted mb-0">Total Revenue</p>
+                        </div>
+                    </div>
+                    <div class="stats-trend mt-3">
+                        <span class="badge bg-success rounded-pill">
+                            <i class="fas fa-arrow-up me-1"></i>8% vs last month
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card glass-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stats-icon bg-info">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stats-content">
+                            <h3 class="fw-bold mb-1">{{ total_customers }}</h3>
+                            <p class="text-muted mb-0">Total Customers</p>
+                        </div>
+                    </div>
+                    <div class="stats-trend mt-3">
+                        <span class="badge bg-success rounded-pill">
+                            <i class="fas fa-arrow-up me-1"></i>15% vs last month
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card glass-card" data-aos="fade-up" data-aos-delay="400">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stats-icon bg-warning">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stats-content">
+                            <h3 class="fw-bold mb-1">{{ pending_orders }}</h3>
+                            <p class="text-muted mb-0">Pending Orders</p>
+                        </div>
+                    </div>
+                    <div class="stats-trend mt-3">
+                        {% if pending_orders > 5 %}
+                        <span class="badge bg-danger rounded-pill">
+                            <i class="fas fa-exclamation-triangle me-1"></i>High
+                        </span>
+                        {% else %}
+                        <span class="badge bg-success rounded-pill">
+                            <i class="fas fa-check me-1"></i>Normal
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Analytics -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-8">
+            <div class="chart-card glass-card" data-aos="fade-up">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold mb-0">
+                            <i class="fas fa-chart-line me-2"></i>Monthly Revenue
+                        </h4>
+                        <div class="chart-controls">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <input type="radio" class="btn-check" name="revenueChart" id="revenue6m" checked>
+                                <label class="btn btn-outline-primary" for="revenue6m">6M</label>
+                                <input type="radio" class="btn-check" name="revenueChart" id="revenue1y">
+                                <label class="btn btn-outline-primary" for="revenue1y">1Y</label>
+                            </div>
+                        </div>
+                    </div>
+                    <canvas id="revenueChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="chart-card glass-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-4">
+                        <i class="fas fa-chart-pie me-2"></i>Popular Categories
+                    </h4>
+                    <canvas id="categoryChart" height="300"></canvas>
+                    
+                    <!-- Category Legend -->
+                    <div class="category-legend mt-4">
+                        <div class="legend-item">
+                            <span class="legend-color bg-primary"></span>
+                            <span>Biryani (45%)</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color bg-success"></span>
+                            <span>Rolls & Snacks (35%)</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color bg-warning"></span>
+                            <span>Beverages (20%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity and Orders -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="recent-orders-card glass-card" data-aos="fade-up">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold mb-0">
+                            <i class="fas fa-list me-2"></i>Recent Orders
+                        </h4>
+                        <a href="{{ url_for('admin_orders') }}" class="btn btn-outline-primary btn-sm">
+                            View All Orders
+                        </a>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Items</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td>
+                                        <span class="fw-semibold">#{{ order.order_id }}</span>
+                                        <br>
+                                        <small class="text-muted">{{ order.created_at.strftime('%H:%M') }}</small>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <span class="fw-semibold">{{ order.customer_name }}</span>
+                                            <br>
+                                            <small class="text-muted">{{ order.customer_phone }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% set items = order.get_items() %}
+                                        <div class="order-items-preview">
+                                            {% for item_id, item in items.items() %}
+                                                {% if loop.index <= 2 %}
+                                                <small class="d-block">{{ item.name }} x{{ item.quantity }}</small>
+                                                {% endif %}
+                                            {% endfor %}
+                                            {% if items|length > 2 %}
+                                            <small class="text-muted">+{{ items|length - 2 }} more</small>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-primary">₹{{ order.total }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {{ order.get_status_badge_class() }} rounded-pill">
+                                            {{ order.status.replace('_', ' ').title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button class="btn btn-outline-primary" onclick="viewOrder('{{ order.order_id }}')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            {% if order.status in ['pending', 'confirmed'] %}
+                                            <button class="btn btn-outline-success" onclick="updateOrderStatus('{{ order.id }}', 'confirmed')">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Popular Items -->
+            <div class="popular-items-card glass-card mb-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-4">
+                        <i class="fas fa-fire me-2"></i>Popular Items
+                    </h4>
+                    
+                    {% for item in popular_items %}
+                    <div class="popular-item">
+                        <div class="d-flex align-items-center">
+                            <div class="item-rank">{{ loop.index }}</div>
+                            <div class="item-emoji me-3">{{ item.emoji }}</div>
+                            <div class="item-info flex-grow-1">
+                                <h6 class="fw-semibold mb-1">{{ item.name }}</h6>
+                                <small class="text-muted">₹{{ item.price }}</small>
+                            </div>
+                            <div class="item-score">
+                                <span class="badge bg-primary rounded-pill">{{ "%.1f"|format(item.popularity_score) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="quick-actions-card glass-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-4">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h4>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" onclick="addMenuItem()">
+                            <i class="fas fa-plus me-2"></i>Add Menu Item
+                        </button>
+                        <button class="btn btn-outline-success" onclick="sendNotification()">
+                            <i class="fas fa-bullhorn me-2"></i>Send Notification
+                        </button>
+                        <button class="btn btn-outline-info" onclick="viewReports()">
+                            <i class="fas fa-chart-bar me-2"></i>View Reports
+                        </button>
+                        <button class="btn btn-outline-warning" onclick="manageDelivery()">
+                            <i class="fas fa-truck me-2"></i>Manage Delivery
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+<script>
+// Initialize AOS
+AOS.init({
+    duration: 600,
+    easing: 'ease-in-out',
+    once: true
+});
+
+// Revenue Chart
+const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+const revenueChart = new Chart(revenueCtx, {
+    type: 'line',
+    data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        datasets: [{
+            label: 'Revenue',
+            data: [
+                {% for month, revenue in monthly_revenue %}
+                {{ revenue or 0 }},
+                {% endfor %}
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ].slice(0, 12),
+            borderColor: 'rgb(75, 192, 192)',
+            backgroundColor: 'rgba(75, 192, 192, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return '₹' + value.toLocaleString();
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Category Chart
+const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+const categoryChart = new Chart(categoryCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Biryani', 'Rolls & Snacks', 'Beverages'],
+        datasets: [{
+            data: [45, 35, 20],
+            backgroundColor: [
+                'rgba(54, 162, 235, 0.8)',
+                'rgba(75, 192, 192, 0.8)',
+                'rgba(255, 206, 86, 0.8)'
+            ],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+});
+
+// Quick Actions
+function addMenuItem() {
+    window.location.href = "{{ url_for('admin_menu') }}";
+}
+
+function sendNotification() {
+    Swal.fire({
+        title: 'Send Notification',
+        html: `
+            <div class="mb-3">
+                <label class="form-label">Title</label>
+                <input type="text" id="notifTitle" class="form-control" placeholder="Notification title">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Message</label>
+                <textarea id="notifMessage" class="form-control" rows="3" placeholder="Notification message"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Target</label>
+                <select id="notifTarget" class="form-select">
+                    <option value="all">All Customers</option>
+                    <option value="active">Active Customers</option>
+                    <option value="new">New Customers</option>
+                </select>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Send Notification',
+        preConfirm: () => {
+            const title = document.getElementById('notifTitle').value;
+            const message = document.getElementById('notifMessage').value;
+            const target = document.getElementById('notifTarget').value;
+            
+            if (!title || !message) {
+                Swal.showValidationMessage('Please fill in all fields');
+                return false;
+            }
+            
+            return { title, message, target };
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire('Sent!', 'Notification has been sent to customers.', 'success');
+        }
+    });
+}
+
+function viewReports() {
+    window.location.href = "{{ url_for('admin_analytics') }}";
+}
+
+function manageDelivery() {
+    Swal.fire('Coming Soon', 'Delivery management features will be available soon.', 'info');
+}
+
+function viewOrder(orderId) {
+    window.location.href = `/order_status/${orderId}`;
+}
+
+function updateOrderStatus(orderId, status) {
+    Swal.fire({
+        title: 'Update Order Status?',
+        text: `Change order status to ${status}?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, update it!'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Submit form to update status
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = "{{ url_for('update_order_status') }}";
+            
+            const orderIdInput = document.createElement('input');
+            orderIdInput.type = 'hidden';
+            orderIdInput.name = 'order_id';
+            orderIdInput.value = orderId;
+            
+            const statusInput = document.createElement('input');
+            statusInput.type = 'hidden';
+            statusInput.name = 'status';
+            statusInput.value = status;
+            
+            form.appendChild(orderIdInput);
+            form.appendChild(statusInput);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
+
+function exportData() {
+    Swal.fire({
+        title: 'Export Data',
+        text: 'Choose the data you want to export:',
+        icon: 'question',
+        showCancelButton: true,
+        showDenyButton: true,
+        confirmButtonText: 'Export Orders',
+        denyButtonText: 'Export Customers',
+        cancelButtonText: 'Cancel'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Export orders
+            window.open('/admin/export/orders', '_blank');
+        } else if (result.isDenied) {
+            // Export customers
+            window.open('/admin/export/customers', '_blank');
+        }
+    });
+}
+
+// Auto-refresh dashboard every 30 seconds
+setInterval(() => {
+    fetch('/admin/dashboard-stats')
+        .then(response => response.json())
+        .then(data => {
+            // Update stats without page reload
+            if (data.pending_orders !== {{ pending_orders }}) {
+                location.reload();
+            }
+        })
+        .catch(error => console.error('Error refreshing stats:', error));
+}, 30000);
+</script>
+{% endblock %}

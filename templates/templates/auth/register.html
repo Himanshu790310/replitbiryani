@@ -1,0 +1,452 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <!-- Register Form -->
+            <div class="auth-form glass-card" data-aos="zoom-in">
+                <div class="card-body p-5">
+                    <!-- Header -->
+                    <div class="auth-header text-center mb-5">
+                        <div class="auth-icon mb-3">
+                            <i class="fas fa-user-plus fa-4x text-success"></i>
+                        </div>
+                        <h2 class="fw-bold mb-2">Join Biryani Club!</h2>
+                        <p class="text-muted">Create your account and get exclusive offers</p>
+                    </div>
+
+                    <!-- Welcome Bonus Banner -->
+                    <div class="welcome-bonus glass-card mb-4">
+                        <div class="card-body text-center">
+                            <h5 class="fw-bold text-primary mb-2">
+                                <i class="fas fa-gift me-2"></i>Welcome Bonus!
+                            </h5>
+                            <p class="mb-0">Get 50 loyalty points + 10% off on your first order</p>
+                        </div>
+                    </div>
+
+                    <!-- Register Form -->
+                    <form method="POST" id="registerForm" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="full_name" class="form-label fw-semibold">
+                                    <i class="fas fa-user me-2"></i>Full Name *
+                                </label>
+                                <input type="text" class="form-control glass-input" id="full_name" 
+                                       name="full_name" required placeholder="Enter your full name">
+                                <div class="invalid-feedback">
+                                    Please enter your full name.
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="username" class="form-label fw-semibold">
+                                    <i class="fas fa-at me-2"></i>Username *
+                                </label>
+                                <input type="text" class="form-control glass-input" id="username" 
+                                       name="username" required placeholder="Choose a username"
+                                       pattern="[a-zA-Z0-9_]{3,20}" minlength="3" maxlength="20">
+                                <div class="invalid-feedback">
+                                    Username must be 3-20 characters (letters, numbers, underscore only).
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="email" class="form-label fw-semibold">
+                                    <i class="fas fa-envelope me-2"></i>Email Address *
+                                </label>
+                                <input type="email" class="form-control glass-input" id="email" 
+                                       name="email" required placeholder="Enter your email address">
+                                <div class="invalid-feedback">
+                                    Please enter a valid email address.
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label fw-semibold">
+                                    <i class="fas fa-phone me-2"></i>Phone Number *
+                                </label>
+                                <input type="tel" class="form-control glass-input" id="phone" 
+                                       name="phone" required placeholder="10-digit mobile number"
+                                       pattern="[0-9]{10}" maxlength="10">
+                                <div class="invalid-feedback">
+                                    Please enter a valid 10-digit phone number.
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="password" class="form-label fw-semibold">
+                                    <i class="fas fa-lock me-2"></i>Password *
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control glass-input" id="password" 
+                                           name="password" required placeholder="Create a password"
+                                           minlength="6" onkeyup="checkPasswordStrength()">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('password')">
+                                        <i class="fas fa-eye" id="passwordToggleIcon"></i>
+                                    </button>
+                                </div>
+                                <div class="password-strength mt-1">
+                                    <div class="progress" style="height: 4px;">
+                                        <div class="progress-bar" id="passwordStrengthBar" role="progressbar" style="width: 0%"></div>
+                                    </div>
+                                    <small class="text-muted" id="passwordStrengthText">Password strength</small>
+                                </div>
+                                <div class="invalid-feedback">
+                                    Password must be at least 6 characters long.
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="confirm_password" class="form-label fw-semibold">
+                                    <i class="fas fa-lock me-2"></i>Confirm Password *
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control glass-input" id="confirm_password" 
+                                           name="confirm_password" required placeholder="Confirm your password"
+                                           onkeyup="checkPasswordMatch()">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirm_password')">
+                                        <i class="fas fa-eye" id="confirmPasswordToggleIcon"></i>
+                                    </button>
+                                </div>
+                                <div class="password-match mt-1" id="passwordMatchMessage"></div>
+                                <div class="invalid-feedback">
+                                    Please confirm your password.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Terms and Conditions -->
+                        <div class="form-check mt-4">
+                            <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="#" class="text-decoration-none" onclick="showTerms()">Terms & Conditions</a> 
+                                and <a href="#" class="text-decoration-none" onclick="showPrivacy()">Privacy Policy</a>
+                            </label>
+                            <div class="invalid-feedback">
+                                You must agree to the terms and conditions.
+                            </div>
+                        </div>
+
+                        <!-- Marketing Consent -->
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" id="marketing" name="marketing">
+                            <label class="form-check-label" for="marketing">
+                                I want to receive special offers and updates via email/SMS
+                            </label>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-success btn-lg w-100 mt-4 register-btn">
+                            <i class="fas fa-user-plus me-2"></i>Create Account
+                        </button>
+                    </form>
+
+                    <!-- Divider -->
+                    <div class="auth-divider my-4">
+                        <span class="divider-text">or</span>
+                    </div>
+
+                    <!-- Social Registration (Placeholder) -->
+                    <div class="social-login">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <button type="button" class="btn btn-outline-danger w-100" disabled>
+                                    <i class="fab fa-google me-2"></i>Google
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="button" class="btn btn-outline-primary w-100" disabled>
+                                    <i class="fab fa-facebook-f me-2"></i>Facebook
+                                </button>
+                            </div>
+                        </div>
+                        <small class="text-muted d-block text-center mt-2">Social registration coming soon</small>
+                    </div>
+
+                    <!-- Login Link -->
+                    <div class="auth-footer text-center mt-4">
+                        <p class="mb-0">Already have an account? 
+                            <a href="{{ url_for('login') }}" class="fw-semibold text-decoration-none">
+                                Sign In
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Benefits -->
+            <div class="auth-benefits mt-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="glass-card">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3 text-center">Why Join Biryani Club?</h5>
+                        <div class="row g-3">
+                            <div class="col-6 col-md-3">
+                                <div class="benefit-item text-center">
+                                    <i class="fas fa-star text-warning fa-2x mb-2"></i>
+                                    <small class="d-block">Loyalty Points</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="benefit-item text-center">
+                                    <i class="fas fa-shipping-fast text-primary fa-2x mb-2"></i>
+                                    <small class="d-block">Fast Delivery</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="benefit-item text-center">
+                                    <i class="fas fa-tags text-success fa-2x mb-2"></i>
+                                    <small class="d-block">Exclusive Offers</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="benefit-item text-center">
+                                    <i class="fas fa-headset text-info fa-2x mb-2"></i>
+                                    <small class="d-block">24/7 Support</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize AOS
+AOS.init({
+    duration: 600,
+    easing: 'ease-in-out',
+    once: true
+});
+
+// Form validation
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    if (!this.checkValidity()) {
+        e.stopPropagation();
+        this.classList.add('was-validated');
+        return;
+    }
+    
+    // Check password match
+    if (!checkPasswordMatch()) {
+        return;
+    }
+    
+    const submitBtn = document.querySelector('.register-btn');
+    const originalContent = submitBtn.innerHTML;
+    
+    // Show loading state
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating Account...';
+    submitBtn.disabled = true;
+    
+    // Submit form
+    setTimeout(() => {
+        this.submit();
+    }, 1000);
+});
+
+// Toggle password visibility
+function togglePassword(fieldId) {
+    const passwordInput = document.getElementById(fieldId);
+    const toggleIcon = document.getElementById(fieldId + 'ToggleIcon');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.classList.remove('fa-eye');
+        toggleIcon.classList.add('fa-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        toggleIcon.classList.remove('fa-eye-slash');
+        toggleIcon.classList.add('fa-eye');
+    }
+}
+
+// Check password strength
+function checkPasswordStrength() {
+    const password = document.getElementById('password').value;
+    const strengthBar = document.getElementById('passwordStrengthBar');
+    const strengthText = document.getElementById('passwordStrengthText');
+    
+    let strength = 0;
+    let strengthLabel = '';
+    let strengthColor = '';
+    
+    // Length check
+    if (password.length >= 6) strength += 20;
+    if (password.length >= 8) strength += 10;
+    
+    // Character variety checks
+    if (/[a-z]/.test(password)) strength += 20;
+    if (/[A-Z]/.test(password)) strength += 20;
+    if (/[0-9]/.test(password)) strength += 15;
+    if (/[^A-Za-z0-9]/.test(password)) strength += 15;
+    
+    // Set strength label and color
+    if (strength < 30) {
+        strengthLabel = 'Very Weak';
+        strengthColor = 'bg-danger';
+    } else if (strength < 50) {
+        strengthLabel = 'Weak';
+        strengthColor = 'bg-warning';
+    } else if (strength < 70) {
+        strengthLabel = 'Good';
+        strengthColor = 'bg-info';
+    } else if (strength < 90) {
+        strengthLabel = 'Strong';
+        strengthColor = 'bg-success';
+    } else {
+        strengthLabel = 'Very Strong';
+        strengthColor = 'bg-success';
+    }
+    
+    strengthBar.style.width = strength + '%';
+    strengthBar.className = 'progress-bar ' + strengthColor;
+    strengthText.textContent = strengthLabel;
+}
+
+// Check password match
+function checkPasswordMatch() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    const messageDiv = document.getElementById('passwordMatchMessage');
+    
+    if (confirmPassword === '') {
+        messageDiv.innerHTML = '';
+        return true;
+    }
+    
+    if (password === confirmPassword) {
+        messageDiv.innerHTML = '<small class="text-success"><i class="fas fa-check me-1"></i>Passwords match</small>';
+        return true;
+    } else {
+        messageDiv.innerHTML = '<small class="text-danger"><i class="fas fa-times me-1"></i>Passwords do not match</small>';
+        return false;
+    }
+}
+
+// Show terms and conditions
+function showTerms() {
+    Swal.fire({
+        title: 'Terms & Conditions',
+        html: `
+            <div class="text-start">
+                <h6>1. Account Terms</h6>
+                <p class="small">You must provide accurate information when creating an account.</p>
+                
+                <h6>2. Service Usage</h6>
+                <p class="small">Our services are for personal, non-commercial use only.</p>
+                
+                <h6>3. Orders & Payment</h6>
+                <p class="small">All orders are subject to availability and confirmation.</p>
+                
+                <h6>4. Delivery</h6>
+                <p class="small">Delivery times are estimates and may vary based on location and demand.</p>
+                
+                <h6>5. Cancellation</h6>
+                <p class="small">Orders can be cancelled within 5 minutes of placement.</p>
+            </div>
+        `,
+        confirmButtonText: 'I Understand',
+        customClass: {
+            popup: 'glass-modal'
+        }
+    });
+}
+
+// Show privacy policy
+function showPrivacy() {
+    Swal.fire({
+        title: 'Privacy Policy',
+        html: `
+            <div class="text-start">
+                <h6>Information We Collect</h6>
+                <p class="small">We collect information you provide directly, such as when you create an account or place an order.</p>
+                
+                <h6>How We Use Information</h6>
+                <p class="small">We use your information to process orders, provide customer service, and improve our services.</p>
+                
+                <h6>Information Sharing</h6>
+                <p class="small">We do not sell or rent your personal information to third parties.</p>
+                
+                <h6>Data Security</h6>
+                <p class="small">We implement appropriate security measures to protect your personal information.</p>
+                
+                <h6>Contact Us</h6>
+                <p class="small">If you have questions about this policy, contact us at privacy@biryaniclub.com</p>
+            </div>
+        `,
+        confirmButtonText: 'I Understand',
+        customClass: {
+            popup: 'glass-modal'
+        }
+    });
+}
+
+// Username availability check (simulation)
+document.getElementById('username').addEventListener('blur', function() {
+    const username = this.value.trim();
+    if (username.length >= 3) {
+        // Simulate API call
+        setTimeout(() => {
+            if (username.toLowerCase() === 'admin' || username.toLowerCase() === 'test') {
+                this.setCustomValidity('Username is already taken');
+                this.classList.add('is-invalid');
+            } else {
+                this.setCustomValidity('');
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            }
+        }, 500);
+    }
+});
+
+// Email validation
+document.getElementById('email').addEventListener('blur', function() {
+    const email = this.value.trim();
+    if (email && this.checkValidity()) {
+        // Simulate email availability check
+        setTimeout(() => {
+            if (email.toLowerCase() === 'admin@biryaniclub.com') {
+                this.setCustomValidity('Email is already registered');
+                this.classList.add('is-invalid');
+            } else {
+                this.setCustomValidity('');
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            }
+        }, 500);
+    }
+});
+
+// Phone number formatting
+document.getElementById('phone').addEventListener('input', function() {
+    // Remove non-numeric characters
+    this.value = this.value.replace(/\D/g, '');
+    
+    // Limit to 10 digits
+    if (this.value.length > 10) {
+        this.value = this.value.substr(0, 10);
+    }
+});
+
+// Add input animations
+document.querySelectorAll('.glass-input').forEach(input => {
+    input.addEventListener('focus', function() {
+        this.parentNode.classList.add('input-focused');
+    });
+    
+    input.addEventListener('blur', function() {
+        if (!this.value) {
+            this.parentNode.classList.remove('input-focused');
+        }
+    });
+});
+</script>
+{% endblock %}

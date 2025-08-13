@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold mb-4" data-aos="fade-up">
+                <i class="fas fa-shopping-cart me-3"></i>Your Cart
+            </h1>
+        </div>
+    </div>
+
+    {% if cart_items %}
+    <div class="row">
+        <!-- Cart Items -->
+        <div class="col-lg-8">
+            <div class="cart-items" data-aos="fade-up">
+                {% for item_id, item in cart_items.items() %}
+                <div class="cart-item glass-card mb-3">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-2 text-center">
+                                <span class="item-emoji">{{ item.emoji }}</span>
+                            </div>
+                            <div class="col-md-4">
+                                <h5 class="fw-bold mb-1">{{ item.name }}</h5>
+                                <p class="text-muted mb-0">₹{{ item.price }} each</p>
+                            </div>
+                            <div class="col-md-3">
+                                <form method="POST" action="{{ url_for('update_cart') }}" class="d-inline">
+                                    <input type="hidden" name="item_id" value="{{ item_id }}">
+                                    <div class="input-group quantity-input">
+                                        <button class="btn btn-outline-primary btn-sm" type="button" 
+                                                onclick="decreaseQuantity(this)">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <input type="number" class="form-control text-center" name="quantity" 
+                                               value="{{ item.quantity }}" min="0" max="20" 
+                                               onchange="this.form.submit()">
+                                        <button class="btn btn-outline-primary btn-sm" type="button" 
+                                                onclick="increaseQuantity(this)">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="col-md-2">
+                                <h5 class="fw-bold text-primary mb-0">
+                                    ₹{{ (item.price * item.quantity)|round(2) }}
+                                </h5>
+                            </div>
+                            <div class="col-md-1">
+                                <form method="POST" action="{{ url_for('remove_from_cart') }}" class="d-inline">
+                                    <input type="hidden" name="item_id" value="{{ item_id }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" 
+                                            onclick="return confirm('Remove this item from cart?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Continue Shopping -->
+            <div class="text-center mt-4" data-aos="fade-up">
+                <a href="{{ url_for('menu') }}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-arrow-left me-2"></i>Continue Shopping
+                </a>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+            <div class="order-summary glass-card sticky-top" data-aos="fade-left">
+                <div class="card-body">
+                    <h4 class="fw-bold mb-4">Order Summary</h4>
+                    
+                    <div class="summary-row">
+                        <span>Items ({{ cart_items|length }})</span>
+                        <span>₹{{ total|round(2) }}</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Delivery Fee</span>
+                        <span class="text-success">₹0 (Free delivery)</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Tax (5%)</span>
+                        <span>₹{{ (total * 0.05)|round(2) }}</span>
+                    </div>
+                    
+                    <hr class="my-3">
+                    
+                    <div class="summary-row total-row">
+                        <span class="fw-bold">Total Amount</span>
+                        <span class="fw-bold text-primary">₹{{ (total * 1.05)|round(2) }}</span>
+                    </div>
+
+                    <!-- Promo Code -->
+                    <div class="promo-section mt-4">
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="Promo Code" id="promoCode">
+                            <button class="btn btn-outline-secondary" type="button" onclick="applyPromo()">
+                                Apply
+                            </button>
+                        </div>
+                        <small class="text-muted">Have a promo code? Enter it above</small>
+                    </div>
+
+                    <!-- Checkout Button -->
+                    <div class="checkout-section mt-4">
+                        {% if store_status.open %}
+                        <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-lg w-100 checkout-btn">
+                            <i class="fas fa-credit-card me-2"></i>Proceed to Checkout
+                        </a>
+                        {% else %}
+                        <button class="btn btn-secondary btn-lg w-100" disabled>
+                            <i class="fas fa-clock me-2"></i>Store Closed
+                        </button>
+                        {% endif %}
+                    </div>
+
+                    <!-- Security Badge -->
+                    <div class="security-badge text-center mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt me-1"></i>Secure Checkout
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Empty Cart -->
+    <div class="empty-cart text-center py-5" data-aos="zoom-in">
+        <div class="empty-cart-icon mb-4">
+            <i class="fas fa-shopping-cart fa-5x text-muted"></i>
+        </div>
+        <h2 class="fw-bold mb-3">Your cart is empty</h2>
+        <p class="lead text-muted mb-4">Looks like you haven't added any delicious items to your cart yet.</p>
+        <a href="{{ url_for('menu') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-utensils me-2"></i>Explore Menu
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Quick Add Modal -->
+<div class="modal fade" id="quickAddModal" tabindex="-1" aria-labelledby="quickAddModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content glass-modal">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold" id="quickAddModalLabel">Quick Add Items</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted">Popular items you might want to add:</p>
+                <!-- Popular items would be loaded here -->
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="quick-add-item glass-card">
+                            <div class="card-body text-center">
+                                <div class="item-emoji mb-2">🍛</div>
+                                <h6 class="fw-bold">Chicken Biryani</h6>
+                                <p class="mb-2">₹299</p>
+                                <button class="btn btn-primary btn-sm">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="quick-add-item glass-card">
+                            <div class="card-body text-center">
+                                <div class="item-emoji mb-2">🥤</div>
+                                <h6 class="fw-bold">Lassi</h6>
+                                <p class="mb-2">₹79</p>
+                                <button class="btn btn-primary btn-sm">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize AOS
+AOS.init({
+    duration: 600,
+    easing: 'ease-in-out',
+    once: true
+});
+
+// Quantity controls
+function increaseQuantity(btn) {
+    const input = btn.parentNode.querySelector('input[type="number"]');
+    const currentValue = parseInt(input.value);
+    if (currentValue < 20) {
+        input.value = currentValue + 1;
+        input.form.submit();
+    }
+}
+
+function decreaseQuantity(btn) {
+    const input = btn.parentNode.querySelector('input[type="number"]');
+    const currentValue = parseInt(input.value);
+    if (currentValue > 0) {
+        input.value = currentValue - 1;
+        input.form.submit();
+    }
+}
+
+// Apply promo code
+function applyPromo() {
+    const promoCode = document.getElementById('promoCode').value;
+    if (promoCode.trim() === '') {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Enter Promo Code',
+            text: 'Please enter a promo code to apply discount'
+        });
+        return;
+    }
+    
+    // Show loading
+    Swal.fire({
+        title: 'Applying Promo Code...',
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    // Simulate promo code validation
+    setTimeout(() => {
+        Swal.fire({
+            icon: 'error',
+            title: 'Invalid Promo Code',
+            text: 'The promo code you entered is not valid or has expired'
+        });
+    }, 1500);
+}
+
+// Animate checkout button
+document.addEventListener('DOMContentLoaded', function() {
+    const checkoutBtn = document.querySelector('.checkout-btn');
+    if (checkoutBtn) {
+        checkoutBtn.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+        });
+        
+        checkoutBtn.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    }
+});
+
+// Auto-save cart state
+let cartTimer;
+function autoSaveCart() {
+    clearTimeout(cartTimer);
+    cartTimer = setTimeout(() => {
+        // Auto-save functionality could be implemented here
+        console.log('Cart auto-saved');
+    }, 2000);
+}
+
+// Add event listeners to quantity inputs
+document.querySelectorAll('.quantity-input input').forEach(input => {
+    input.addEventListener('change', autoSaveCart);
+});
+</script>
+{% endblock %}
